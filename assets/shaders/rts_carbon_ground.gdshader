@@ -12,6 +12,7 @@ uniform bool painted_sand = false;
 uniform bool smooth_wind = false;
 // World pixels one repeat of the ground texture covers (forest: 512, a larger painted meadow).
 uniform float tile_world = 256.0;
+uniform vec4 ground_tint : source_color = vec4(1.0);
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -94,5 +95,5 @@ void fragment() {
 		col = mix(col, col * vec3(0.70, 0.62, 0.52), tread * 0.55);
 	}
 
-	COLOR = vec4(col, 1.0);
+	COLOR = vec4(col * ground_tint.rgb, 1.0);
 }

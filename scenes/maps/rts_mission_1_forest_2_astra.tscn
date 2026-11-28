@@ -1,0 +1,1367 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rts_kit/rts_mission_battlefield.gd" id="rts_mission_battlefield"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/river.tscn" id="river"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/dirt_clearing_plaza.tscn" id="dirt_clearing_plaza"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/gravel_field.tscn" id="gravel_field"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/grass_flowers.tscn" id="grass_flowers"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/grass_stones.tscn" id="grass_stones"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/fern_patch.tscn" id="fern_patch"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/tree_cluster_large.tscn" id="tree_cluster_large"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/tree_cluster_medium.tscn" id="tree_cluster_medium"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/tree_cluster_small.tscn" id="tree_cluster_small"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/conifer_tree.tscn" id="conifer_tree"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/broadleaf_tree.tscn" id="broadleaf_tree"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/broadleaf_tree_tall.tscn" id="broadleaf_tree_tall"]
+[ext_resource type="PackedScene" path="res://scenes/rts/desert_kit/pieces/blue_field_hq.tscn" id="blue_field_hq"]
+[ext_resource type="PackedScene" path="res://scenes/rts/desert_kit/pieces/outpost_pad.tscn" id="outpost_pad"]
+[ext_resource type="PackedScene" path="res://scenes/rts/desert_kit/pieces/orichalcum_outcrop.tscn" id="orichalcum_outcrop"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/mossy_boulder_pair.tscn" id="mossy_boulder_pair"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/fallen_log.tscn" id="fallen_log"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/mossy_boulder.tscn" id="mossy_boulder"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/tree_stump.tscn" id="tree_stump"]
+[ext_resource type="Script" path="res://scripts/rts_carbon/rts_carbon_unit.gd" id="rts_carbon_unit"]
+[ext_resource type="Script" path="res://scripts/rts/rts_grid.gd" id="rts_grid"]
+[ext_resource type="Script" path="res://scripts/rts_kit/rts_mission_hud.gd" id="rts_mission_hud"]
+
+[ext_resource type="Shader" path="res://assets/shaders/rts_forest_trail.gdshader" id="forest_trail"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_kit/dirt_clearing_plaza_hd.png" id="clearing_paint"]
+
+[sub_resource type="ShaderMaterial" id="TrailEarth"]
+shader = ExtResource("forest_trail")
+shader_parameter/clearing = ExtResource("clearing_paint")
+
+[sub_resource type="Gradient" id="TrailEnd"]
+offsets = PackedFloat32Array(0, 0.91, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_m182u"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_n6g12"]
+gradient = SubResource("Gradient_m182u")
+width = 44
+height = 28
+
+[node name="RtsMission1Forest2Astra" type="Node2D"]
+script = ExtResource("rts_mission_battlefield")
+skin_names = PackedStringArray("Forest 2 Astra")
+skin_paths = PackedStringArray("")
+skin_painted_sand = Array[bool]([true])
+pixel_ground_from_kit = true
+minimap_canopy_color = Color(0.14, 0.34, 0.16, 0.75)
+ground_tile_world = 512.0
+ground_art_directory = "res://assets/textures/rts/forest_kit"
+detailed_art_directory = "res://assets/textures/rts/desert_kit"
+visual_squad_spacing = 1.2
+metadata/owns_catalog_button = true
+
+[node name="GroundFloor" type="ColorRect" parent="."]
+z_index = -10
+color = Color(0.96, 0.87, 0.85, 1)
+offset_right = 1408.0
+offset_bottom = 896.0
+mouse_filter = 2
+
+[node name="Dunes" type="Node2D" parent="."]
+z_index = -9
+
+[node name="RoadNetwork" type="Node2D" parent="."]
+z_index = -6
+
+[node name="MainRoad" type="Line2D" parent="RoadNetwork"]
+material = SubResource("TrailEarth")
+texture_repeat = 2
+points = PackedVector2Array(146, 928, 175, 889, 203, 850, 242, 817, 266, 795, 278, 776, 304, 765, 354, 751, 385, 726, 408, 719, 446, 718, 468, 709, 482, 688, 490, 646, 510, 594, 527, 555, 550, 525, 579, 501, 616, 483)
+gradient = SubResource("TrailEnd")
+width = 52.0
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="EastRoad" type="Line2D" parent="RoadNetwork"]
+material = SubResource("TrailEarth")
+texture_repeat = 2
+points = PackedVector2Array(1439, 299, 1368, 328, 1327, 357, 1297, 369, 1236, 371, 1194, 381, 1151, 395, 1107, 397, 1065, 390, 1021, 383, 972, 386, 932, 397, 897, 418, 866, 432, 808, 443)
+gradient = SubResource("TrailEnd")
+width = 52.0
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="BaseDriveway" type="Line2D" parent="RoadNetwork"]
+material = SubResource("TrailEarth")
+texture_repeat = 2
+points = PackedVector2Array(300, 574, 330, 607, 361, 628, 391, 647, 424, 657, 452, 665, 489, 661)
+width = 27.0
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="GroundDecals" type="Node2D" parent="."]
+z_index = -7
+
+[node name="River" parent="GroundDecals" instance=ExtResource("river")]
+position = Vector2(0, 0)
+water_half_width = 24.8
+
+[node name="Course" parent="GroundDecals/River" index="0"]
+width = 106.0
+points = PackedVector2Array(495, -58, 499, -12, 500, 21, 497, 56, 503, 79, 495, 105, 476, 125, 445, 138, 423, 149, 407, 170, 387, 194, 367, 205, 337, 208, 300, 207, 267, 216, 240, 226, 211, 228, 181, 239, 159, 257, 146, 279, 127, 300, 101, 312, 73, 318, 43, 337, 19, 352, -37, 368)
+
+[node name="PlazaClearing" parent="GroundDecals" instance=ExtResource("dirt_clearing_plaza")]
+position = Vector2(705, 450)
+scale = Vector2(0.98, 0.98)
+
+[node name="BlueBasePad" parent="GroundDecals" instance=ExtResource("gravel_field")]
+position = Vector2(290, 552)
+scale = Vector2(0.99, 0.99)
+
+[node name="SoutheastGravelField" parent="GroundDecals" instance=ExtResource("gravel_field")]
+position = Vector2(1160, 724)
+scale = Vector2(1.01, 1.01)
+rotation = -0.13
+flip_x = true
+
+[node name="Wildflowers01" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(60, 549)
+scale = Vector2(0.96, 0.96)
+rotation = -0.58
+flip_x = true
+
+[node name="Wildflowers02" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(104, 517)
+scale = Vector2(0.85, 0.85)
+rotation = -0.02
+
+[node name="Wildflowers03" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(126, 508)
+scale = Vector2(0.94, 0.94)
+rotation = -0.12
+flip_x = true
+
+[node name="Wildflowers04" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(146, 493)
+scale = Vector2(0.94, 0.94)
+rotation = -0.44
+
+[node name="Wildflowers05" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(253, 417)
+scale = Vector2(0.97, 0.97)
+rotation = -0.11
+flip_x = true
+
+[node name="Wildflowers06" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(277, 407)
+scale = Vector2(0.62, 0.62)
+rotation = -0.2
+
+[node name="Wildflowers07" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(304, 424)
+scale = Vector2(0.81, 0.81)
+rotation = -0.61
+flip_x = true
+
+[node name="Wildflowers08" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(292, 354)
+scale = Vector2(0.71, 0.71)
+rotation = -0.64
+
+[node name="Wildflowers09" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(495, 290)
+scale = Vector2(0.57, 0.57)
+rotation = -0.43
+flip_x = true
+
+[node name="Wildflowers10" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(514, 301)
+scale = Vector2(0.64, 0.64)
+rotation = -0.29
+
+[node name="Wildflowers11" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(522, 314)
+scale = Vector2(0.87, 0.87)
+rotation = -0.11
+flip_x = true
+
+[node name="Wildflowers12" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(459, 376)
+scale = Vector2(0.91, 0.91)
+rotation = 0.52
+
+[node name="Wildflowers13" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(963, 316)
+scale = Vector2(0.92, 0.92)
+rotation = 0.58
+flip_x = true
+
+[node name="Wildflowers14" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1031, 337)
+scale = Vector2(0.79, 0.79)
+rotation = 0.22
+
+[node name="Wildflowers15" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1064, 324)
+scale = Vector2(0.92, 0.92)
+rotation = 0.06
+flip_x = true
+
+[node name="Wildflowers16" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1193, 284)
+scale = Vector2(0.6, 0.6)
+rotation = 0.03
+
+[node name="Wildflowers17" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1217, 278)
+scale = Vector2(0.77, 0.77)
+rotation = -0.42
+flip_x = true
+
+[node name="Wildflowers18" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1289, 320)
+scale = Vector2(0.58, 0.58)
+rotation = -0.41
+
+[node name="Wildflowers19" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1030, 121)
+scale = Vector2(0.84, 0.84)
+rotation = 0.41
+flip_x = true
+
+[node name="Wildflowers20" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(1007, 128)
+scale = Vector2(0.82, 0.82)
+rotation = -0.1
+
+[node name="Wildflowers21" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(944, 112)
+scale = Vector2(0.55, 0.55)
+rotation = -0.64
+flip_x = true
+
+[node name="Wildflowers22" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(890, 572)
+scale = Vector2(0.82, 0.82)
+rotation = 0.04
+
+[node name="Wildflowers23" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(911, 578)
+scale = Vector2(0.74, 0.74)
+rotation = -0.43
+flip_x = true
+
+[node name="Wildflowers24" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(920, 591)
+scale = Vector2(0.59, 0.59)
+rotation = -0.42
+
+[node name="Wildflowers25" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(600, 682)
+scale = Vector2(0.6, 0.6)
+rotation = 0.13
+flip_x = true
+
+[node name="Wildflowers26" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(621, 675)
+scale = Vector2(0.67, 0.67)
+rotation = 0.07
+
+[node name="Wildflowers27" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(636, 663)
+scale = Vector2(0.72, 0.72)
+rotation = 0.06
+flip_x = true
+
+[node name="Wildflowers28" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(320, 664)
+scale = Vector2(0.86, 0.86)
+rotation = 0.36
+
+[node name="Wildflowers29" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(297, 678)
+scale = Vector2(0.6, 0.6)
+rotation = 0.6
+flip_x = true
+
+[node name="Wildflowers30" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(174, 810)
+scale = Vector2(0.91, 0.91)
+rotation = 0.42
+
+[node name="Wildflowers31" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(893, 830)
+scale = Vector2(0.73, 0.73)
+rotation = 0.59
+flip_x = true
+
+[node name="Wildflowers32" parent="GroundDecals" instance=ExtResource("grass_flowers")]
+position = Vector2(857, 820)
+scale = Vector2(0.89, 0.89)
+rotation = -0.34
+
+[node name="Pebbles01" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(71, 602)
+scale = Vector2(0.84, 0.84)
+rotation = 0.45
+flip_x = true
+
+[node name="Pebbles02" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(102, 613)
+scale = Vector2(0.86, 0.86)
+rotation = 0.52
+
+[node name="Pebbles03" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(186, 461)
+scale = Vector2(0.77, 0.77)
+rotation = 0.22
+flip_x = true
+
+[node name="Pebbles04" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(333, 423)
+scale = Vector2(0.57, 0.57)
+rotation = 0.21
+
+[node name="Pebbles05" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(454, 421)
+scale = Vector2(0.6, 0.6)
+rotation = 0.29
+flip_x = true
+
+[node name="Pebbles06" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(480, 327)
+scale = Vector2(0.93, 0.93)
+rotation = -0.17
+
+[node name="Pebbles07" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(564, 294)
+scale = Vector2(0.57, 0.57)
+rotation = -0.59
+flip_x = true
+
+[node name="Pebbles08" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(909, 359)
+scale = Vector2(0.76, 0.76)
+rotation = -0.45
+
+[node name="Pebbles09" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(974, 300)
+scale = Vector2(0.86, 0.86)
+rotation = 0.14
+flip_x = true
+
+[node name="Pebbles10" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(1236, 263)
+scale = Vector2(0.76, 0.76)
+rotation = 0.22
+
+[node name="Pebbles11" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(1048, 149)
+scale = Vector2(0.6, 0.6)
+rotation = -0.05
+flip_x = true
+
+[node name="Pebbles12" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(923, 124)
+scale = Vector2(0.56, 0.56)
+rotation = 0.06
+
+[node name="Pebbles13" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(943, 536)
+scale = Vector2(0.88, 0.88)
+rotation = -0.45
+flip_x = true
+
+[node name="Pebbles14" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(906, 562)
+scale = Vector2(0.84, 0.84)
+rotation = 0.64
+
+[node name="Pebbles15" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(875, 606)
+scale = Vector2(0.68, 0.68)
+rotation = -0.38
+flip_x = true
+
+[node name="Pebbles16" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(702, 613)
+scale = Vector2(0.65, 0.65)
+rotation = 0.43
+
+[node name="Pebbles17" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(724, 630)
+scale = Vector2(0.57, 0.57)
+rotation = 0.36
+flip_x = true
+
+[node name="Pebbles18" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(634, 678)
+scale = Vector2(0.65, 0.65)
+rotation = 0.33
+
+[node name="Pebbles19" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(362, 650)
+scale = Vector2(0.92, 0.92)
+rotation = 0.45
+flip_x = true
+
+[node name="Pebbles20" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(334, 697)
+scale = Vector2(0.62, 0.62)
+rotation = 0.06
+
+[node name="Pebbles21" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(151, 815)
+scale = Vector2(0.68, 0.68)
+rotation = 0.49
+flip_x = true
+
+[node name="Pebbles22" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(810, 852)
+scale = Vector2(0.67, 0.67)
+rotation = -0.43
+
+[node name="Pebbles23" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(1008, 717)
+scale = Vector2(0.71, 0.71)
+rotation = -0.54
+flip_x = true
+
+[node name="Pebbles24" parent="GroundDecals" instance=ExtResource("grass_stones")]
+position = Vector2(1294, 771)
+scale = Vector2(0.64, 0.64)
+rotation = 0.26
+
+[node name="Ferns01" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(51, 507)
+scale = Vector2(0.68, 0.68)
+rotation = -0.41
+flip_x = true
+
+[node name="Ferns02" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(179, 386)
+scale = Vector2(0.94, 0.94)
+rotation = -0.31
+
+[node name="Ferns03" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(234, 326)
+scale = Vector2(0.88, 0.88)
+rotation = 0.24
+flip_x = true
+
+[node name="Ferns04" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(398, 339)
+scale = Vector2(0.78, 0.78)
+rotation = 0.19
+
+[node name="Ferns05" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(462, 323)
+scale = Vector2(0.79, 0.79)
+rotation = 0.44
+flip_x = true
+
+[node name="Ferns06" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(504, 304)
+scale = Vector2(0.84, 0.84)
+rotation = -0.3
+
+[node name="Ferns07" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(945, 212)
+scale = Vector2(0.82, 0.82)
+rotation = 0.01
+flip_x = true
+
+[node name="Ferns08" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(961, 204)
+scale = Vector2(0.94, 0.94)
+rotation = -0.5
+
+[node name="Ferns09" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(1197, 249)
+scale = Vector2(0.73, 0.73)
+rotation = 0.61
+flip_x = true
+
+[node name="Ferns10" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(1232, 236)
+scale = Vector2(0.57, 0.57)
+rotation = 0.3
+
+[node name="Ferns11" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(1294, 297)
+scale = Vector2(0.93, 0.93)
+rotation = 0.14
+flip_x = true
+
+[node name="Ferns12" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(997, 114)
+scale = Vector2(0.56, 0.56)
+rotation = 0.36
+
+[node name="Ferns13" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(1062, 137)
+scale = Vector2(0.65, 0.65)
+rotation = 0.02
+flip_x = true
+
+[node name="Ferns14" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(991, 483)
+scale = Vector2(0.89, 0.89)
+rotation = -0.24
+
+[node name="Ferns15" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(916, 541)
+scale = Vector2(0.64, 0.64)
+rotation = -0.5
+flip_x = true
+
+[node name="Ferns16" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(924, 551)
+scale = Vector2(0.69, 0.69)
+rotation = -0.52
+
+[node name="Ferns17" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(805, 614)
+scale = Vector2(0.84, 0.84)
+rotation = 0.43
+flip_x = true
+
+[node name="Ferns18" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(666, 699)
+scale = Vector2(0.56, 0.56)
+rotation = 0.04
+
+[node name="Ferns19" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(608, 697)
+scale = Vector2(0.88, 0.88)
+rotation = 0.36
+flip_x = true
+
+[node name="Ferns20" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(158, 712)
+scale = Vector2(0.65, 0.65)
+rotation = 0.04
+
+[node name="Ferns21" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(133, 728)
+scale = Vector2(0.83, 0.83)
+rotation = 0.03
+flip_x = true
+
+[node name="Ferns22" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(102, 714)
+scale = Vector2(0.97, 0.97)
+rotation = 0.53
+
+[node name="Ferns23" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(856, 818)
+scale = Vector2(0.96, 0.96)
+rotation = -0.49
+flip_x = true
+
+[node name="Ferns24" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(894, 835)
+scale = Vector2(0.55, 0.55)
+rotation = 0.12
+
+[node name="Ferns25" parent="GroundDecals" instance=ExtResource("fern_patch")]
+position = Vector2(1251, 796)
+scale = Vector2(0.79, 0.79)
+rotation = -0.3
+flip_x = true
+
+[node name="CastShadows" type="Node2D" parent="."]
+z_index = -6
+
+[node name="SurfaceMarks" type="Node2D" parent="."]
+z_index = -5
+
+[node name="YSortWorld" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="FarBank01" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(60, 132)
+scale = Vector2(0.87, 0.87)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="FarBank02" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(235, 110)
+scale = Vector2(0.83, 0.83)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="FarBank03" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(371, 58)
+scale = Vector2(0.82, 0.82)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="FarBank04" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(417, 44)
+scale = Vector2(0.62, 0.62)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="FarBank05" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(86, 222)
+scale = Vector2(0.85, 0.85)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="FarBank06" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(239, 173)
+scale = Vector2(0.75, 0.75)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="FarBank07" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(339, 115)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="FarBank08" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(397, 114)
+scale = Vector2(0.59, 0.59)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="FarBank09" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(-10, 273)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="FarBank10" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(121, 252)
+scale = Vector2(0.89, 0.89)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="FarBank11" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(207, 206)
+scale = Vector2(0.84, 0.84)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="FarBank12" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(281, 183)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="FarBank13" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(345, 159)
+scale = Vector2(0.61, 0.61)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="FarBank14" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(60, 303)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="FarBank15" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(-9, 329)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="FarBank16" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(300, 115)
+scale = Vector2(0.72, 0.72)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="FarBank17" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(107, 192)
+scale = Vector2(0.83, 0.83)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="Riverbend01" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(-30, 454)
+scale = Vector2(0.91, 0.91)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="Riverbend02" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(60, 422)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="Riverbend03" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(127, 390)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="Riverbend04" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(198, 357)
+scale = Vector2(0.84, 0.84)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="Riverbend05" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(233, 301)
+scale = Vector2(0.67, 0.67)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="Riverbend06" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(274, 281)
+scale = Vector2(0.56, 0.56)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="Riverbend07" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(175, 372)
+scale = Vector2(0.79, 0.79)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="Riverbend08" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(101, 376)
+scale = Vector2(0.6, 0.6)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="Riverbend09" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(-34, 498)
+scale = Vector2(0.71, 0.71)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="NorthWood01" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(635, 98)
+scale = Vector2(0.76, 0.76)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="NorthWood02" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(827, 74)
+scale = Vector2(0.82, 0.82)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="NorthWood03" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1026, 53)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="NorthWood04" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1213, 79)
+scale = Vector2(0.89, 0.89)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood05" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1397, 100)
+scale = Vector2(0.85, 0.85)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="NorthWood06" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(600, 134)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood07" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(709, 180)
+scale = Vector2(0.76, 0.76)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood08" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(860, 93)
+scale = Vector2(0.76, 0.76)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="NorthWood09" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(947, 64)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="NorthWood10" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(569, 192)
+scale = Vector2(0.72, 0.72)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood11" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(666, 222)
+scale = Vector2(0.89, 0.89)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="NorthWood12" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(802, 265)
+scale = Vector2(0.83, 0.83)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood13" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(943, 239)
+scale = Vector2(0.92, 0.92)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="NorthWood14" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1001, 235)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="NorthWood15" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(752, 295)
+scale = Vector2(0.86, 0.86)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="NorthWood16" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(849, 305)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="NorthWood17" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(911, 273)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="NorthWood18" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(644, 261)
+scale = Vector2(0.72, 0.72)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="NorthWood19" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(519, 229)
+scale = Vector2(0.75, 0.75)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="NorthWood20" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(621, 194)
+scale = Vector2(0.94, 0.94)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="NorthWood21" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(802, 286)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="NorthWood22" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(886, 257)
+scale = Vector2(0.75, 0.75)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="NorthWood23" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(967, 247)
+scale = Vector2(0.52, 0.52)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood24" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1216, 126)
+scale = Vector2(0.94, 0.94)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="NorthWood25" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1372, 197)
+scale = Vector2(0.84, 0.84)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="NorthWood26" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1303, 216)
+scale = Vector2(0.83, 0.83)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="NorthWood27" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1417, 260)
+scale = Vector2(0.85, 0.85)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="NorthWood28" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1252, 216)
+scale = Vector2(0.73, 0.73)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="NorthWood29" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1347, 284)
+scale = Vector2(0.7, 0.7)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="NorthWood30" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(1301, 241)
+scale = Vector2(0.85, 0.85)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="NorthWood31" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(1240, 193)
+scale = Vector2(0.72, 0.72)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="NorthWood32" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(1135, 68)
+scale = Vector2(0.67, 0.67)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="EasternThicket01" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1392, 446)
+scale = Vector2(0.82, 0.82)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="EasternThicket02" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1400, 598)
+scale = Vector2(0.87, 0.87)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="EasternThicket03" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1280, 518)
+scale = Vector2(0.77, 0.77)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="EasternThicket04" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1185, 540)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="EasternThicket05" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1119, 508)
+scale = Vector2(0.66, 0.66)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="EasternThicket06" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1138, 562)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+
+[node name="EasternThicket07" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1206, 606)
+scale = Vector2(0.91, 0.91)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="EasternThicket08" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1341, 666)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="EasternThicket09" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1412, 734)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="EasternThicket10" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(1280, 665)
+scale = Vector2(0.72, 0.72)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="EasternThicket11" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(1251, 538)
+scale = Vector2(0.89, 0.89)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="EasternThicket12" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(1180, 565)
+scale = Vector2(0.95, 0.95)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="EasternThicket13" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(1153, 540)
+scale = Vector2(0.61, 0.61)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="SouthWood01" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(453, 979)
+scale = Vector2(0.79, 0.79)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="SouthWood02" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(585, 940)
+scale = Vector2(0.83, 0.83)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="SouthWood03" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(531, 830)
+scale = Vector2(0.76, 0.76)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="SouthWood04" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(679, 823)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="SouthWood05" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(757, 762)
+scale = Vector2(0.81, 0.81)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="SouthWood06" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(859, 729)
+scale = Vector2(0.86, 0.86)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="SouthWood07" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(929, 710)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="SouthWood08" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(942, 686)
+scale = Vector2(0.76, 0.76)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="SouthWood09" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(969, 768)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="SouthWood10" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1045, 860)
+scale = Vector2(0.85, 0.85)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="SouthWood11" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1145, 975)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="SouthWood12" parent="YSortWorld" instance=ExtResource("tree_cluster_large")]
+position = Vector2(1324, 959)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="SouthWood13" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(1412, 805)
+scale = Vector2(0.82, 0.82)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="SouthWood14" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(990, 897)
+scale = Vector2(0.75, 0.75)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="SouthWood15" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(696, 938)
+scale = Vector2(0.71, 0.71)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="SouthWood16" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(399, 885)
+scale = Vector2(0.73, 0.73)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="SouthWood17" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(740, 789)
+scale = Vector2(0.9, 0.9)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="SouthWood18" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(900, 703)
+scale = Vector2(0.86, 0.86)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="SouthWood19" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(987, 795)
+scale = Vector2(0.88, 0.88)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="SouthWood20" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(811, 724)
+scale = Vector2(0.66, 0.66)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="WesternThicket01" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(-19, 728)
+scale = Vector2(0.89, 0.89)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+
+[node name="WesternThicket02" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(82, 743)
+scale = Vector2(0.82, 0.82)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="WesternThicket03" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(187, 746)
+scale = Vector2(0.68, 0.68)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="WesternThicket04" parent="YSortWorld" instance=ExtResource("tree_cluster_medium")]
+position = Vector2(19, 815)
+scale = Vector2(0.78, 0.78)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+
+[node name="WesternThicket05" parent="YSortWorld" instance=ExtResource("tree_cluster_small")]
+position = Vector2(-13, 882)
+scale = Vector2(0.87, 0.87)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="WesternThicket06" parent="YSortWorld" instance=ExtResource("conifer_tree")]
+position = Vector2(59, 745)
+scale = Vector2(0.8, 0.8)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="WesternThicket07" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(145, 738)
+scale = Vector2(0.58, 0.58)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="Meadow01" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(412, 331)
+scale = Vector2(0.64, 0.64)
+self_modulate = Color(0.43, 0.7, 0.8, 1)
+flip_x = true
+
+[node name="Meadow02" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(472, 319)
+scale = Vector2(0.48, 0.48)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="Meadow03" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(150, 445)
+scale = Vector2(0.48, 0.48)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+
+[node name="Meadow04" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(1204, 327)
+scale = Vector2(0.49, 0.49)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+flip_x = true
+
+[node name="Meadow05" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(789, 809)
+scale = Vector2(0.58, 0.58)
+self_modulate = Color(0.82, 0.89, 0.81, 1)
+flip_x = true
+
+[node name="Meadow06" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(830, 826)
+scale = Vector2(0.54, 0.54)
+self_modulate = Color(0.53, 0.77, 0.82, 1)
+
+[node name="Meadow07" parent="YSortWorld" instance=ExtResource("broadleaf_tree_tall")]
+position = Vector2(621, 675)
+scale = Vector2(0.51, 0.51)
+self_modulate = Color(0.37, 0.64, 0.76, 1)
+flip_x = true
+
+[node name="Meadow08" parent="YSortWorld" instance=ExtResource("broadleaf_tree")]
+position = Vector2(591, 305)
+scale = Vector2(0.43, 0.43)
+self_modulate = Color(0.67, 0.82, 0.82, 1)
+flip_x = true
+
+[node name="RiverwindLog" parent="YSortWorld" instance=ExtResource("fallen_log")]
+position = Vector2(322, 289)
+scale = Vector2(0.58, 0.58)
+
+[node name="NorthMeadowStone" parent="YSortWorld" instance=ExtResource("mossy_boulder")]
+position = Vector2(968, 101)
+scale = Vector2(0.5, 0.5)
+
+[node name="WestMeadowStone" parent="YSortWorld" instance=ExtResource("mossy_boulder")]
+position = Vector2(109, 601)
+scale = Vector2(0.51, 0.51)
+
+[node name="CleftStones" parent="YSortWorld" instance=ExtResource("mossy_boulder_pair")]
+position = Vector2(928, 551)
+scale = Vector2(0.5, 0.5)
+
+[node name="QuarryStump" parent="YSortWorld" instance=ExtResource("tree_stump")]
+position = Vector2(1291, 751)
+scale = Vector2(0.72, 0.72)
+
+[node name="SouthMeadowLog" parent="YSortWorld" instance=ExtResource("fallen_log")]
+position = Vector2(814, 856)
+scale = Vector2(0.61, 0.61)
+
+[node name="BlueFieldHQ" parent="YSortWorld" instance=ExtResource("blue_field_hq")]
+position = Vector2(285, 548)
+
+[node name="BlueOutpostPad" parent="YSortWorld" instance=ExtResource("outpost_pad")]
+position = Vector2(462, 457)
+scale = Vector2(0.82, 0.82)
+
+[node name="RedOutpostPad" parent="YSortWorld" instance=ExtResource("outpost_pad")]
+position = Vector2(1274, 309)
+scale = Vector2(0.82, 0.82)
+
+[node name="CentralOrichalcum" parent="YSortWorld" instance=ExtResource("orichalcum_outcrop")]
+position = Vector2(704, 448)
+
+[node name="BlueTank" type="Node2D" parent="YSortWorld"]
+position = Vector2(545, 625)
+script = ExtResource("rts_carbon_unit")
+display_name = "Vanguard Tank"
+subtitle = "Blue Light Armour"
+portrait_key = "blue_tank"
+sprite_key = "blue_tank"
+role = 2
+max_health = 135
+attack_damage = 22
+armour = 6
+attack_range_cells = 5.6
+guard_range_cells = 6.8
+attack_cooldown = 1.35
+speed_px = 68.0
+turn_rate = 4.6
+
+[node name="BlueCommander" type="Node2D" parent="YSortWorld"]
+position = Vector2(465, 601)
+script = ExtResource("rts_carbon_unit")
+display_name = "Blue Commander"
+subtitle = "Royal Guard · Mend"
+portrait_key = "blue_commander"
+sprite_key = "blue_commander"
+role = 1
+max_health = 96
+attack_damage = 16
+armour = 4
+attack_range_cells = 5.2
+attack_cooldown = 0.9
+speed_px = 64.0
+
+[node name="BlueSquad1" type="Node2D" parent="YSortWorld"]
+position = Vector2(424, 618)
+script = ExtResource("rts_carbon_unit")
+max_health = 68
+attack_damage = 13
+guard_range_cells = 6.2
+attack_cooldown = 1.0
+speed_px = 58.0
+
+[node name="BlueSquad2" type="Node2D" parent="YSortWorld"]
+position = Vector2(456, 648)
+script = ExtResource("rts_carbon_unit")
+max_health = 68
+attack_damage = 13
+guard_range_cells = 6.2
+attack_cooldown = 1.0
+speed_px = 58.0
+
+[node name="BlueSquad3" type="Node2D" parent="YSortWorld"]
+position = Vector2(499, 580)
+script = ExtResource("rts_carbon_unit")
+max_health = 68
+attack_damage = 13
+guard_range_cells = 6.2
+attack_cooldown = 1.0
+speed_px = 58.0
+
+[node name="RedSquad1" type="Node2D" parent="YSortWorld"]
+position = Vector2(1014, 367)
+script = ExtResource("rts_carbon_unit")
+display_name = "Legionary"
+subtitle = "Red Infantry"
+portrait_key = "red_squad"
+sprite_key = "red_soldier"
+team = 1
+attack_range_cells = 4.5
+guard_range_cells = 5.6
+speed_px = 56.0
+
+[node name="RedCommander" type="Node2D" parent="YSortWorld"]
+position = Vector2(1063, 372)
+script = ExtResource("rts_carbon_unit")
+display_name = "Red Commander"
+subtitle = "Order Field Leader"
+portrait_key = "red_commander"
+sprite_key = "red_commander"
+team = 1
+role = 1
+max_health = 92
+attack_damage = 16
+armour = 4
+attack_range_cells = 5.0
+guard_range_cells = 5.8
+attack_cooldown = 0.95
+speed_px = 60.0
+
+[node name="RedSquad2" type="Node2D" parent="YSortWorld"]
+position = Vector2(1107, 343)
+script = ExtResource("rts_carbon_unit")
+display_name = "Legionary"
+subtitle = "Red Infantry"
+portrait_key = "red_squad"
+sprite_key = "red_soldier"
+team = 1
+attack_range_cells = 4.5
+guard_range_cells = 5.6
+speed_px = 56.0
+
+[node name="RedTank" type="Node2D" parent="YSortWorld"]
+position = Vector2(1118, 432)
+script = ExtResource("rts_carbon_unit")
+display_name = "Ironclad Tank"
+subtitle = "Red Heavy Armour"
+portrait_key = "red_tank"
+sprite_key = "red_tank"
+team = 1
+role = 2
+max_health = 130
+attack_damage = 20
+armour = 6
+attack_range_cells = 5.4
+guard_range_cells = 5.8
+attack_cooldown = 1.4
+speed_px = 64.0
+turn_rate = 4.4
+
+[node name="RedSquad3" type="Node2D" parent="YSortWorld"]
+position = Vector2(1173, 366)
+script = ExtResource("rts_carbon_unit")
+display_name = "Legionary"
+subtitle = "Red Infantry"
+portrait_key = "red_squad"
+sprite_key = "red_soldier"
+team = 1
+attack_range_cells = 4.5
+guard_range_cells = 5.4
+speed_px = 56.0
+
+[node name="CombatFx" type="Node2D" parent="."]
+
+[node name="SelectionOverlay" type="Node2D" parent="."]
+
+[node name="Grid" type="Node2D" parent="."]
+script = ExtResource("rts_grid")
+blocked_cells = SubResource("GradientTexture2D_n6g12")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(500, 500)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("rts_mission_hud")
+
+[node name="CameraViews" type="Node2D" parent="."]
+
+[node name="Opening" type="Marker2D" parent="CameraViews"]
+position = Vector2(523, 490)
+
+[node name="Riverbend" type="Marker2D" parent="CameraViews"]
+position = Vector2(265, 226)
+
+[node name="NorthGlade" type="Marker2D" parent="CameraViews"]
+position = Vector2(1002, 206)
+
+[node name="SouthWood" type="Marker2D" parent="CameraViews"]
+position = Vector2(807, 692)
+
+[node name="BlueBase" type="Marker2D" parent="CameraViews"]
+position = Vector2(351, 584)
+
+[node name="GravelField" type="Marker2D" parent="CameraViews"]
+position = Vector2(1135, 711)
+
+[node name="EastRoad" type="Marker2D" parent="CameraViews"]
+position = Vector2(1144, 375)
+
+[editable path="GroundDecals/River"]

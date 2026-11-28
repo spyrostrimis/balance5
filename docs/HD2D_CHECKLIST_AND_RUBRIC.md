@@ -1,5 +1,12 @@
 # HD-2D Visual Checklist & Regression Rubric
 
+## RTS Mission 1 – Forest 2 Astra · 2026-11-28
+
+- [x] Inspect the [whole field and Command view](RTS_MISSION_1_FOREST.md#forest-2-astra) from fullscreen 1920 × 1080 Forward+. Identify the northwest river, southwest HQ, central rock, eastern approach and southeast gravel.
+- [x] Both main approaches carry a four-cell corridor. The northeast glade and southeast gravel have three-cell entrances. Tanks from both spawns can contest the rock.
+- [x] Detailed and Pixel show Desert's soldiers on the forest ground. The normal opening resolves with combat when Red advances. Either side can win the hold.
+- [ ] Owner approves the composition and army visibility in play.
+
 ## RTS Mission 1 – Forest · 2026-11-27
 
 Same acceptance view as the desert: 1920 × 1080 fullscreen Forward+, Detailed HD at Command zoom.

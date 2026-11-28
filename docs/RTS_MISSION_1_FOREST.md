@@ -6,6 +6,18 @@
 
 ![Opening at Command zoom](../render_captures/rts_mission_1_forest/01_opening_command_hd.png)
 
+## Forest 2 Astra
+
+**Developers Page → Forest RTS builds → RTS Mission 1 – Forest 2 Astra → Play** opens the second layout of *The First Claim*. You command Blue. **G** starts Red's advance, **V** switches Detailed and Pixel, **Z** changes zoom and **Esc** returns to the library.
+
+The layout follows the owner's forest goal. Blue starts on southwest gravel. The road bends past the field headquarters and joins the amber clearing from below. Red approaches from the east. A winding river seals the far northwest bank. Openings in the trees lead to the northeast glade and southeast gravel field. The headquarters, outposts, resource rock, soldier paintings and portraits all come from Desert. Each army has three rifle squads, a tank and a commander.
+
+![Forest 2 Astra battlefield](../render_captures/rts_mission_1_forest_2_astra/02_battlefield.png)
+
+**Edit the map** in [rts_mission_1_forest_2_astra.tscn](../scenes/maps/rts_mission_1_forest_2_astra.tscn). Move a tree such as `YSortWorld/Riverbend03` to move its painting and the ground it blocks together. Drag the points of `GroundDecals/River/Course` to bend the river. Under `RoadNetwork`, the southwest road, east road and base driveway each have their own points. The two main roads soften into the clearing using the same painted dirt. `GroundFloor` controls the grass tint. Keys **1–7** visit the opening, river, northeast glade, south wood, Blue base, southeast gravel and east road.
+
+Run `tests/test_rts_mission_1_forest_2_astra.gd` headless after moving pieces. Run the same test fullscreen with `-- --capture` to see the results. It checks both armies against Desert, drives units from their real starting positions, measures the entrances to both side clearings, plays the hold and combat, retries, and launches the card and returns with Esc. [Opening at Command zoom](../render_captures/rts_mission_1_forest_2_astra/01_command.png) · [River](../render_captures/rts_mission_1_forest_2_astra/03_river.png) · [Contested rock](../render_captures/rts_mission_1_forest_2_astra/06_contested.png) · [First Forest at the same camera](../render_captures/rts_mission_1_forest_2_astra/before_command.png)
+
 ## Play
 
 Open **Developers Page → Forest RTS builds → RTS Mission 1 – Forest → Play**. **RTS Forest Kit → View** shows the kit. You command Blue. All the desert map's controls apply:

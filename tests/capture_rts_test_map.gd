@@ -34,7 +34,8 @@ func _capture(file: String) -> void:
 
 
 func _screen(world: Vector2) -> Vector2:
-	return root.get_canvas_transform() * world
+	# push_input and warp_mouse both take window pixels, including fullscreen stretch.
+	return root.get_final_transform() * root.get_canvas_transform() * world
 
 
 func _mouse_button(button: MouseButton, pressed: bool, at: Vector2) -> void:
@@ -85,6 +86,10 @@ func _run() -> void:
 	_mouse_button(MOUSE_BUTTON_LEFT, false, b)
 	await _frames(2)
 	print("Selected after box: ", _cmd.selection.size())
+	if _cmd.selection.is_empty():
+		push_error("The drag box missed the Blue spawn")
+		quit(1)
+		return
 
 	# Right-click beside the rock, then show the tile overlay while they walk.
 	_mouse_button(MOUSE_BUTTON_RIGHT, true, _screen(_grid.center_of(Vector2i(21, 17))))
@@ -110,4 +115,4 @@ func _run() -> void:
 	await _frames(40)
 	await _capture("rts_test_04_attack.png")
 	print("Victim hp %d alive %s" % [victim.health, victim.alive])
-	quit(0)
+	quit(0 if victim.health < victim.stats.max_health else 1)

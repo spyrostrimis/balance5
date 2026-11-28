@@ -1,5 +1,9 @@
 # Balance dictionary
 
+### Command zoom
+
+The normal RTS playing view. It fits 21 ground cells across the main battlefield at the standard HUD width. Use **Z** to switch between this view and Close for a better look at the soldiers. [Forest example](RTS_MISSION_1_FOREST.md#forest-2-astra)
+
 ## Travel backup
 
 A ZIP containing the editable project and original asset inputs for continuing on another computer. Balance's travel backup also includes saved evidence for the two Mission 1 maps and Fight 4. [Setup and contents](CONTINUE_ON_ANOTHER_PC.md)

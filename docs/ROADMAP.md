@@ -50,6 +50,8 @@ The first playable vertical slice: four troops plus a field commander per side f
 - [ ] Make Red the player's side in RTS Mission 1 – Desert.
 - [x] Build **RTS Mission 1 – Forest** (Blue's) from the plan with a forest kit: tree masses with canopy fade, a river that blocks along its course with a ford and a bridge, clearings, gravel pads, mossy rocks and logs, all in the Kit Palette. Lanes tested at 4 cells, tank routes at 3. Stand-in art. [Play, edit and evidence](RTS_MISSION_1_FOREST.md)
 - [x] Owner generated the forest paintings (plus a red maple); `make_forest_kit.py` cut them into the kit, measured the woods' blocked ground from the paintings and widened the ford for the tank. Three red maples placed. [Paintings in the kit](RTS_MISSION_1_FOREST.md#your-paintings-in-the-kit)
+- [x] Build **RTS Mission 1 – Forest 2 Astra** from the forest goal using Desert's armies and landmarks. Verify the two main approaches, both side clearings, hold, combat and retry. [Map and evidence](RTS_MISSION_1_FOREST.md#forest-2-astra)
+- [ ] Owner reviews Forest 2 Astra's river, tree density and army visibility at Command zoom.
 - [ ] Owner plays RTS Mission 1 – Forest and judges the room, the river crossings (ford, bridge or both) and the look.
 - [ ] Owner names Blue's forest planet.
 - [x] Make Miasaki a switchable planet skin for Mission 1 (P), with palette-matched art for kit pieces Miasaki never painted. [Planet skins](RTS_MISSION_1_DESERT.md#planet-skins-p)

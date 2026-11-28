@@ -1,5 +1,9 @@
 # Decisions
 
+### 2026-11-28 · Reuse Desert's forces in Forest 2 Astra
+
+The owner chose Mission 1 Desert as the visual model and requested a second forest layout around the same units, buildings and Orichalcum rock. The terrain follows the forest goal. The new Play card sits alongside the first Forest for comparison. [Map and captures](RTS_MISSION_1_FOREST.md#forest-2-astra)
+
 ### 2026-11-27 · Carry the complete editable project when travelling
 
 Area: Project portability · Status: Verified source checks

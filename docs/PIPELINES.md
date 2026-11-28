@@ -1,5 +1,12 @@
 # Pipelines
 
+## Lay out an RTS map around an existing army
+
+1. Set the mission's art folder to the army kit and its ground art folder to the terrain kit. Check a soldier and its portrait in the running game. Desert and Carbon have identically named paintings in different folders.
+2. Lay out the roads, resource clearing and staging areas before filling in the woods. Use separate kit instances for tree groups. Moving a group also moves the ground it blocks.
+3. Measure the width of each intended passage, then drive units through it from their starting formation. A road can measure wide enough while another parked unit blocks the tank's first turn.
+4. Capture the whole field and the playable Command view, run the Desert and Forest checks, then export and launch the new card. [Forest 2 Astra example](RTS_MISSION_1_FOREST.md#forest-2-astra)
+
 ## Package the project for another PC
 
 Area: Project portability · Status: In use · Tools: Git, Python standard library, Godot 4.7.2

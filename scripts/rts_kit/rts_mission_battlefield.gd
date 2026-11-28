@@ -29,6 +29,8 @@ extends RtsCarbonBattlefield
 ## Pixel view takes its ground and road from this map's art folder too (the forest's grass and dirt),
 ## instead of Carbon's Pixel sand and road. Off for the desert, whose Pixel art is Carbon's.
 @export var pixel_ground_from_kit := false
+## Override just the grass and road so the units, portraits and buildings can use another kit.
+@export_dir var ground_art_directory := ""
 ## Minimap colour of open ground that a tree canopy overhangs (forest). Transparent = not drawn.
 @export var minimap_canopy_color := Color(0.0, 0.0, 0.0, 0.0)
 ## World pixels one repeat of the ground texture covers. 256 = Carbon's sand.
@@ -146,8 +148,8 @@ func apply_skin(index: int, announce := true) -> void:
 	_sand_hd = _skin_texture("sand_tile")
 	_road_hd = _skin_texture("road_strip")
 	if pixel_ground_from_kit:
-		_sand_px = RtsCarbonArt.texture("sand_tile", true, detailed_art_directory)
-		_road_px = RtsCarbonArt.texture("road_strip", true, detailed_art_directory)
+		_sand_px = RtsCarbonArt.texture("sand_tile", true, _ground_directory())
+		_road_px = RtsCarbonArt.texture("road_strip", true, _ground_directory())
 	art_directory_has_painted_sand = skin_index < skin_painted_sand.size() and skin_painted_sand[skin_index]
 	_measure_minimap_colours()
 	apply_visual_mode(pixel_mode)
@@ -166,7 +168,11 @@ func _skin_texture(key: String) -> Texture2D:
 		var t := RtsCarbonArt.detailed_texture(key, d)
 		if t != null:
 			return t
-	return RtsCarbonArt.texture(key, false, detailed_art_directory)
+	return RtsCarbonArt.texture(key, false, _ground_directory())
+
+
+func _ground_directory() -> String:
+	return detailed_art_directory if ground_art_directory.is_empty() else ground_art_directory
 
 
 func _measure_minimap_colours() -> void:
@@ -176,7 +182,7 @@ func _measure_minimap_colours() -> void:
 		if sand_img.is_compressed():
 			sand_img.decompress()
 		sand_img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
-		_mm_sand = sand_img.get_pixel(0, 0)
+		_mm_sand = sand_img.get_pixel(0, 0) * ground_rect.color
 		_mm_dune = _mm_sand.lightened(0.16)
 	if road_img != null:
 		if road_img.is_compressed():
@@ -233,8 +239,12 @@ func apply_visual_mode(use_pixel: bool) -> void:
 	for p in _pieces:
 		p.skin_directories = _skin_dirs
 	super.apply_visual_mode(use_pixel)
+	for line in _road_paths():
+		if line.material is ShaderMaterial:
+			line.set_instance_shader_parameter("pixel_art", use_pixel)
 	_ground_mat.set_shader_parameter("smooth_wind", smooth_wind)
 	_ground_mat.set_shader_parameter("tile_world", ground_tile_world)
+	_ground_mat.set_shader_parameter("ground_tint", ground_rect.color)
 	for d in _dune_pieces:
 		var sm := d.material as ShaderMaterial
 		if sm != null:

@@ -1,5 +1,13 @@
 # Experiment Log & Hard-Won Lessons
 
+## Forest 2 Astra · 2026-11-28
+
+Overlapping the existing forest paintings produced the continuous woodland in the reference. The first fullscreen pass exposed two cuts that were too narrow for a tank, one into the northeast glade and one into the southeast gravel. Moving the offending tree groups opened both. Red's tank initially caught on a friendly squad despite adequate terrain width. Moving the infantry up the shoulder and the tank below them let it drive directly to the rock.
+
+Both main approaches passed the four-cell width check and both side entrances passed at three cells. Both tanks reached the claim area from their starting formations. Red drove on to the gravel, a squad reached the glade, Blue won the hold, and Red captured the field when Blue held fire. Retry restored ten units. Inspect the [map, matched opening and play captures](RTS_MISSION_1_FOREST.md#forest-2-astra).
+
+The Astra, Desert and first Forest suites passed against the Windows export. The executable's opening Play button also launched Astra directly. The older test map capture had been sending clicks in unscaled window coordinates at fullscreen 1080p. Including the viewport stretch selected all five Blue units and produced a recorded attack.
+
 ## Travel source portability · 2026-11-27
 
 Copied every tracked project file to `tmp/travel_portability_check`, excluding this PC's Godot cache, then imported using Godot 4.7.2 headless. Import completed. `test_rts_mission_1_forest.gd`, `test_rts_mission_1_desert.gd` and `test_forest_fight_4.gd` all passed from that copy. Seven unresolved saved-resource IDs came from the unrelated canyon-kit GLB import configuration; none appeared in the requested gameplay checks. No geometry, art or layout changed, so there is no new visual comparison. This establishes source availability and gameplay portability on this machine, not performance on the travel PC. [Setup and complete-source backup](CONTINUE_ON_ANOTHER_PC.md)

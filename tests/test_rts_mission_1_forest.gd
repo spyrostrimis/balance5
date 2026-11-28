@@ -60,13 +60,13 @@ func _advance_sim(map: RtsCarbonBattlefield, seconds: float, step := 1.0 / 60.0)
 		map._process(step)
 
 
-func _save_still(stem: String) -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CAP_DIR))
+func _save_still(stem: String, directory := CAP_DIR) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var img := root.get_viewport().get_texture().get_image()
-	_check(img.save_png(ProjectSettings.globalize_path(CAP_DIR + stem + ".png")) == OK, "Saved " + stem + ".png")
+	_check(img.save_png(ProjectSettings.globalize_path(directory + stem + ".png")) == OK, "Saved " + stem + ".png")
 	print("CAPTURE ", stem, ".png -> ", img.get_size())
 
 
@@ -633,7 +633,7 @@ func _record_moving_sequence() -> void:
 
 # --- Developers Page ------------------------------------------------------------------------------
 
-func _verify_catalog_and_esc() -> void:
+func _verify_catalog_and_esc(paths := [SCENE_PATH, KIT_PATH]) -> void:
 	if root.get_node_or_null("BuildLauncher") == null:
 		var bl := (load("res://scenes/ui/build_launcher.tscn") as PackedScene).instantiate()
 		bl.name = "BuildLauncher"
@@ -644,7 +644,7 @@ func _verify_catalog_and_esc() -> void:
 	await process_frame
 	current_scene.get_node("%DevelopersPage").pressed.emit()
 	await process_frame
-	for path in [SCENE_PATH, KIT_PATH]:
+	for path in paths:
 		var card_button: Button = null
 		var section_name := ""
 		for section in current_scene.get_node("%Catalog").get_children():

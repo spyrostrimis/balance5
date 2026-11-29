@@ -21,6 +21,7 @@ const FIRE_INTERVAL := 0.19
 const CAMERA_BIAS := Vector2(36, -75)
 const CAMERA_LEEWAY := Vector2(34, 23)
 const SOLID_MASK := 1
+const WALK_ONLY_MASK := 2
 const BAT_ROOM_START := 1450.0
 
 class Bolt:
@@ -91,6 +92,7 @@ func _ready() -> void:
 	window.size = VIEW
 	_add_boundary(Layout.FLOOR)
 	_add_boundary(Layout.ROCK)
+	_add_boundary(Layout.FOREST_STONE, WALK_ONLY_MASK)
 	effects.draw.connect(_draw_effects)
 	_set_rough(rough)
 	reset()
@@ -139,9 +141,9 @@ func reset() -> void:
 	effects.queue_redraw()
 
 
-func _add_boundary(points: Array) -> void:
+func _add_boundary(points: Array, collision_layer := SOLID_MASK) -> void:
 	var body := StaticBody2D.new()
-	body.collision_layer = SOLID_MASK
+	body.collision_layer = collision_layer
 	body.collision_mask = 0
 	for i in points.size():
 		var edge := SegmentShape2D.new()
@@ -369,12 +371,13 @@ func _draw() -> void:
 		draw_rect(Rect2(-500, -1250, 3900, 2600), Color("303c4d"))
 		draw_colored_polygon(PackedVector2Array(Layout.FLOOR), Color("967453"))
 		draw_colored_polygon(PackedVector2Array(Layout.ROCK), Color("343141"))
+		draw_colored_polygon(PackedVector2Array(Layout.FOREST_STONE), Color("343141"))
 		draw_line(Layout.DOOR + Vector2(-49, -68), Layout.DOOR + Vector2(48, 67), Color("54614d"), 12)
 	if guides or rough:
 		for i in range(-55, 56):
 			var color := Color(0.85, 0.93, 0.88, 0.21)
 			draw_line(ISO * Vector2(i * 80, -4400), ISO * Vector2(i * 80, 4400), color)
 			draw_line(ISO * Vector2(-4400, i * 80), ISO * Vector2(4400, i * 80), color)
-		for boundary in [Layout.FLOOR, Layout.ROCK]:
+		for boundary in [Layout.FLOOR, Layout.ROCK, Layout.FOREST_STONE]:
 			for i in boundary.size():
 				draw_line(boundary[i], boundary[(i + 1) % boundary.size()], Color("dfd7a7"), 2.0, true)

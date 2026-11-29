@@ -1,6 +1,6 @@
 # 2D Painted Forest Fight 4
 
-Open **Developers Page → Forest builds → 2D Painted Forest Fight 4 → Play** from Godot or `builds/Balance.exe`. Move with WASD or the arrow keys. Aim with the mouse and click or hold the left button to fire. Press R to restart and Esc to return to the Developers Page.
+Open **Developers Page → RPG Forest builds → 2D Painted Forest Fight 4 → Play** from Godot or `builds/Balance.exe`. Move with WASD or the arrow keys. Aim with the mouse and click or hold the left button to fire. Press R to restart and Esc to return to the Developers Page.
 
 The trail and cave share one [isometric view](GLOSSARY.md#isometric-projection), walking surface, and Commander. The forest opening uses the owner's painting as its composition reference. The widescreen view keeps the cliff and mist under the path and introduces a conspicuous cave mouth in the upper right. That opening pulls the eye farther right than the reference's tighter composition.
 
@@ -17,6 +17,8 @@ The three bats circle, cue their dive and break away from contact with an armour
 The three measurements use the east-facing standing pose at 1376 × 768. The test compares consecutive captures with and without the body drawing to isolate the crown and soles. The cave uses the same zoom as the opening. The evidence folder contains the [matched forest comparison](../render_captures/forest_fight_4/forest_vs_reference.png), [doorway overlap](../render_captures/forest_fight_4/doorway.png), [cave still](../render_captures/forest_fight_4/cave.png) and [uninterrupted clip](../render_captures/forest_fight_4/forest_fight_4.mp4). The clip runs 8.67 seconds at 30 fps and shows the diagonal shot outside, the matching shot inside and the three kills while strafing.
 
 ## Checks and reproduction
+
+The November 29 collision pass gives the Commander a [foot collider](GLOSSARY.md#collision), a rounded shape wide enough for her stance. The path edges follow the painted floor beside the east fence, the tall boulder, the southwest drop and the cave ledge. The small trail stone blocks boots. The same four approaches were captured before and after at matching camera positions. [Collision comparison](../render_captures/forest_fight_4/collision/comparison.png)
 
 The Fight 4 suite verifies equal ground travel per tick, eight principal firing directions and two angles between them, continuity across pose changes, reversible doorway movement while firing, WASD and arrow input, the fence, lip and boulder passing in front, solid cliff and wall boundaries, a boulder stopping a shot, a clean miss, harmless bat contact, three one-shot kills, restart and catalog Play/Esc. The standalone Forest Walk, Forest Fight, Forest Fight 2, Approach 3 and RTS test-map suites passed. Fight 4's gameplay and catalog checks also ran from the embedded Windows export.
 

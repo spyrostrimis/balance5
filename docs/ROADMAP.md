@@ -6,6 +6,7 @@
 
 ## Painted tropical forest study
 
+- [x] Keep the Commander’s boots on clear ground beside Fight 4’s fence, boulder, cliff and cave ledge. [Matched approaches](FOREST_FIGHT_4.md#checks-and-reproduction)
 - [x] Build and export **2D Painted Forest Fight 4** with a fixed isometric camera, continuous two-way doorway and three-bat encounter. Verify full-circle fire in both settings. [Play and captures](FOREST_FIGHT_4.md)
 - [ ] Owner plays Fight 4 and judges the feel of the continuous forest-to-cave view.
 

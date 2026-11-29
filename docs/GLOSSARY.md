@@ -661,6 +661,8 @@ Area: Physics
 Invisible simple shapes that stop things passing through each other. The visible mesh is for looks; the collision shape is for physics. A **blocker** is a simple box collision around a rock.
 *Also:* collision shape, blocker, collider
 
+A **foot collider** is the collision shape around a walking character’s boots. In Fight 4 it is a capsule, a rounded shape with straight sides and semicircular ends. [Fight 4 example](FOREST_FIGHT_4.md#checks-and-reproduction)
+
 ### Corridor
 Area: Physics
 In canyon v2, the invisible walls along both road edges plus end caps that keep the commander inside, built automatically from the route.

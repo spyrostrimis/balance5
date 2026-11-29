@@ -11,8 +11,9 @@
 [ext_resource type="Texture2D" path="res://assets/textures/forest_fight_4/commander.webp" id="9"]
 [ext_resource type="Texture2D" path="res://assets/textures/rpg_2d/sprites/contact_shadow.png" id="10"]
 
-[sub_resource type="CircleShape2D" id="Boots"]
-radius = 12.0
+[sub_resource type="CapsuleShape2D" id="Boots"]
+radius = 14.0
+height = 94.0
 
 [node name="ForestFight4" type="Node2D"]
 script = ExtResource("1")
@@ -62,10 +63,12 @@ offset = Vector2(-159.4242, -169.9091)
 
 [node name="Commander" type="CharacterBody2D" parent="Actors"]
 collision_layer = 0
-collision_mask = 1
+collision_mask = 3
 motion_mode = 1
 
 [node name="Boots" type="CollisionShape2D" parent="Actors/Commander"]
+position = Vector2(0, -9)
+rotation = 1.5707964
 shape = SubResource("Boots")
 
 [node name="Art" type="Node2D" parent="Actors/Commander"]

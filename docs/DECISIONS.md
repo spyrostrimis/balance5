@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-11-29 · Fit Fight 4 collision to her stance and the painted path
+
+Area: RPG · Status: Verified
+
+Use a rounded shape across both boots. Trace the walking limits along the path side of the fence and boulder, the visible ground above the cliff, and the foot of the cave ledge. Same-camera walks verified all four fixes. [Fight 4 checks](FOREST_FIGHT_4.md#checks-and-reproduction)
+
 ### 2026-11-29 · Give Astra its own forest paintings
 
 **RTS art · Owner direction implemented.** Keep the Desert headquarters, Orichalcum rock and units. Strengthen the faction colours and generate the rest of the battlefield art, including two radar outposts. [Astra map](RTS_MISSION_1_FOREST.md#forest-2-astra)

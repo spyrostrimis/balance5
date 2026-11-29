@@ -82,6 +82,8 @@ Area: RPG · Status: In use · Tools: Godot 4.7.2 Forward+, ImageGen, Python wit
 3. Run `python tools/python/build_forest_fight_4_art.py` to pack the paintings, foreground cutouts, rifle and foot-aligned poses. Check the rotating barrel against the poses during a strafe and across a turn.
 4. Run the Fight 4 suite headless and with `--stills`, then record the live Forward+ walk at the same 1376 × 768 size. Verify Play and Esc from the new Windows export. [Commands and evidence](FOREST_FIGHT_4.md)
 
+When adjusting walking limits, use the painted floor beneath the full boot stance. Walk into each suspect edge, hold the direction briefly and walk back. Compare the stop before and after at the same camera position. [Fight 4 contact checks](FOREST_FIGHT_4.md#checks-and-reproduction)
+
 ## Fit painted RTS modules to a composition reference
 
 For cliffs and mesas, run `tools/python/make_desert_cliff_footing.py` to build a close shadow and rubble layer from the cutout's outline. Place those layers beneath the rock using the same local rectangle. [Cliff contact pass](RTS_DESERT_CROSSING.md#cliff-contact-pass)

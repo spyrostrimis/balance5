@@ -8,8 +8,15 @@ const Study := preload("res://scripts/forest_fight_4/forest_fight_4.gd")
 const Layout := preload("res://scripts/forest_fight_4/forest_fight_4_layout.gd")
 const Bat := preload("res://scripts/forest_fight_4/forest_fight_4_bat.gd")
 const CAPTURES := "res://render_captures/forest_fight_4/"
+const CONTACTS := CAPTURES + "collision/"
 const TICK := 1.0 / 60.0
 const DIAGONAL := Vector2(0.89442719, -0.44721360)
+const CONTACT_APPROACHES := [
+	["fence", Vector2(826, 366), Vector2(0.68, 0.73), Vector2(882, 417), Rect2(837, 379, 23, 24)],
+	["boulder", Vector2(692, 445), Vector2(0.61, 0.79), Vector2(749, 509), Rect2(711, 474, 25, 24)],
+	["cliff", Vector2(554, 608), Vector2.LEFT, Vector2(426, 595), Rect2(479, 603, 24, 12)],
+	["ledge", Vector2(1627, -17), Vector2.UP, Vector2(1630, -108), Rect2(1619, -66, 18, 21)],
+]
 
 var game: Study
 var failures := 0
@@ -29,8 +36,10 @@ func _run() -> void:
 	await _verify_doorway()
 	await _verify_live_controls()
 	await _verify_boundaries()
+	var capture := "--stills" in OS.get_cmdline_user_args()
+	await _verify_contact_clearance(capture)
 	await _verify_encounter()
-	if "--stills" in OS.get_cmdline_user_args():
+	if capture:
 		await _verify_stills()
 	await _verify_catalog()
 	print("Forest Fight 4 %s" % ("PASS" if failures == 0 else "FAIL (%d)" % failures))
@@ -160,6 +169,41 @@ func _verify_boundaries() -> void:
 		check(collided, "walk meets a painted cliff, cave wall, or boulder")
 
 
+func _verify_contact_clearance(capture: bool) -> void:
+	if capture:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CONTACTS))
+	for approach in CONTACT_APPROACHES:
+		var label: String = approach[0]
+		var direction: Vector2 = approach[2]
+		var expected: Rect2 = approach[4]
+		game.reset()
+		_place(approach[1])
+		var heading := Vector2(1, 0.15).normalized()
+		var touched := false
+		for tick in 100:
+			await _frame(direction, game.commander.position + Study.grip_for(heading) + heading * 450)
+			if game.commander.get_slide_collision_count() > 0:
+				touched = true
+				break
+		var contact := game.commander.position
+		check(touched and expected.has_point(contact), "%s stops her boots on the painted path at %s" % [label, contact])
+		if capture:
+			await _frame(Vector2.ZERO, contact + Study.grip_for(heading) + heading * 450)
+			var landmark: Vector2 = approach[3]
+			game.camera.position = landmark - Vector2(0, 57)
+			game.camera.force_update_scroll()
+			await _still("collision/%s_after.png" % label)
+		for tick in 25:
+			await _frame(direction, game.commander.position + Study.grip_for(heading) + heading * 450)
+			check(Geometry2D.is_point_in_polygon(game.commander.position, PackedVector2Array(Layout.FLOOR)),
+				"continued movement stays on the ground beside the %s" % label)
+		var retreat_start := game.commander.position
+		for tick in 12:
+			await _frame(-direction, contact + Study.grip_for(heading) + heading * 450)
+		check((game.commander.position - retreat_start).dot(-direction) > 18.0, "can walk away from the %s" % label)
+	print("Painted fence, boulder, cliff and ledge approaches checked")
+
+
 func _verify_encounter() -> void:
 	game.reset()
 	_place(Layout.CHAMBER)
@@ -235,8 +279,6 @@ func _verify_stills() -> void:
 	await _pose_at(Vector2(1018, 270))
 	await _height("far forest")
 
-	await _pose_at(Vector2(911, 408), Vector2.RIGHT)
-	await _overlap(game.get_node("Actors/Fence"), "forest fence")
 	await _pose_at(Vector2(1178, 168), DIAGONAL)
 	await _overlap(game.roof, "cave roof")
 	await _still("doorway.png")

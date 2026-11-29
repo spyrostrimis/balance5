@@ -84,6 +84,7 @@ RTS acceptance view is now **1920 × 1080** (fullscreen Forward+), Detailed HD a
 - [x] The forest keeps the diagonal ochre trail, sunlit tree and exposed cliff over mist. The cave continues the trail under a stone lip into lavender-grey rock and a daylight pool.
 - [x] At 1376 × 768 Forward+, the standing Commander measures 130 px near, far and underground. Captures verify foreground overlap at the fence, cave lip and boulder.
 - [x] Fire in the eight main directions and between poses. A wide miss leaves its target alive, rock intercepts a bolt, contact sparks without damage, and exactly three one-shot kills clear the cavern. [Fight 4 evidence](FOREST_FIGHT_4.md)
+- [x] The Commander stops on visible ground beside the east fence, tall boulder, southwest cliff and cave ledge. She can walk away from all four. [Matched collision checks](FOREST_FIGHT_4.md#checks-and-reproduction)
 
 ## RTS Desert Crossing · painted terrain reference pass · 2026-11-25
 

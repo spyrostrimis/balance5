@@ -3,7 +3,7 @@ class_name DeveloperBuild
 extends Resource
 
 @export var listed := true
-@export var section := "Canyon builds"
+@export_enum("RTS Forest builds", "RTS Desert builds", "RPG Forest builds", "RPG Desert builds", "R.I.B. - RestIng Builds") var section: String = "RPG Desert builds"
 @export var title: String
 @export var summary: String
 @export_file("*.tscn") var scene_path: String

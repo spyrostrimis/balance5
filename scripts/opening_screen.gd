@@ -4,6 +4,22 @@ enum SortOrder { NEWEST, OLDEST, MANUAL }
 
 const PREFERENCES := "user://developer_catalog.cfg"
 const EXPORTED_DATES := "res://developer_build_dates.cfg"
+const RIB_SECTION := "R.I.B. - RestIng Builds"
+const SECTIONS: Array[String] = [
+	"RTS Forest builds",
+	"RTS Desert builds",
+	"RPG Forest builds",
+	"RPG Desert builds",
+	RIB_SECTION,
+]
+const LEGACY_SECTIONS := {
+	"Forest RTS builds": "RTS Forest builds",
+	"Desert RTS builds": "RTS Desert builds",
+	"Battlefield previews": "RTS Desert builds",
+	"Forest builds": "RPG Forest builds",
+	"Canyon builds": "RPG Desert builds",
+	"Earlier commander walks": "RPG Desert builds",
+}
 
 ## Uncheck Listed to retire a build.
 @export var builds: Array[DeveloperBuild]
@@ -19,6 +35,7 @@ const EXPORTED_DATES := "res://developer_build_dates.cfg"
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _edit: ConfirmationDialog = %EditBuild
 @onready var _edit_title: LineEdit = %EditTitle
+@onready var _edit_section: OptionButton = %EditSection
 @onready var _edit_summary: TextEdit = %EditSummary
 
 var _preferences := ConfigFile.new()
@@ -40,6 +57,8 @@ func _ready() -> void:
 	_sort.add_item("Manual order", SortOrder.MANUAL)
 	_sort.select(clampi(_preferences.get_value("catalog", "sort", SortOrder.NEWEST), 0, 2))
 	_sort.item_selected.connect(_change_sort)
+	for sec in SECTIONS:
+		_edit_section.add_item(sec)
 	_edit.confirmed.connect(_save_edit)
 	_edit_title.text_changed.connect(func(value: String):
 		_edit.get_ok_button().disabled = value.strip_edges().is_empty()
@@ -49,6 +68,19 @@ func _ready() -> void:
 		_show_library()
 	else:
 		_show_opening()
+
+
+static func normalize_section(raw: String) -> String:
+	if raw in SECTIONS:
+		return raw
+	if LEGACY_SECTIONS.has(raw):
+		return LEGACY_SECTIONS[raw]
+	return "RPG Desert builds"
+
+
+func _effective_section(build: DeveloperBuild) -> String:
+	var raw: String = _preferences.get_value("section_overrides", build.scene_path, build.section)
+	return normalize_section(raw)
 
 
 func _build_catalog() -> void:
@@ -91,34 +123,81 @@ func _build_catalog() -> void:
 
 	if _sort.selected == SortOrder.OLDEST:
 		available.reverse()
-	var sections: Dictionary[String, Array] = {}
-	for build in available:
-		if not sections.has(build.section):
-			sections[build.section] = []
-		sections[build.section].append(build)
-	var section_names := sections.keys()
-	if _sort.selected == SortOrder.MANUAL:
-		var saved: PackedStringArray = _preferences.get_value("ordering", "sections", PackedStringArray())
-		_apply_order(section_names, saved, func(section: String): return section)
 
+	var sections: Dictionary[String, Array] = {}
+	for sec in SECTIONS:
+		sections[sec] = []
+	for build in available:
+		sections[_effective_section(build)].append(build)
+
+	var section_names: Array[String] = SECTIONS.duplicate()
+	if _sort.selected == SortOrder.MANUAL:
+		var saved: PackedStringArray = _normalized_saved_sections(
+			_preferences.get_value("ordering", "sections", PackedStringArray())
+		)
+		_apply_order(section_names, saved, func(sec: String): return sec)
+
+	var fallback_button: Button = null
 	for section: String in section_names:
+		var cards: Array = sections[section]
+		var is_collapsed: bool = bool(_preferences.get_value("collapsed_sections", section, false))
 		var group := VBoxContainer.new()
 		group.set_meta("catalog_key", section)
 		group.add_theme_constant_override("separation", 9)
 		_catalog.add_child(group)
-		var heading := _label("↕  " + section, "SectionLabel", 16)
-		group.add_child(heading)
-		_enable_reorder(heading, group, section, "sections")
-		var cards: Array = sections[section]
+
+		var header_row := HBoxContainer.new()
+		header_row.add_theme_constant_override("separation", 6)
+		group.add_child(header_row)
+
+		var toggle := Button.new()
+		toggle.text = "▸" if is_collapsed else "▾"
+		toggle.theme_type_variation = &"QuietButton"
+		toggle.custom_minimum_size = Vector2(30, 28)
+		toggle.tooltip_text = ("Expand " if is_collapsed else "Collapse ") + section
+		toggle.pressed.connect(_toggle_section_collapsed.bind(section))
+		header_row.add_child(toggle)
+
+		var heading := _label("↕  %s (%d)" % [section, cards.size()], "SectionLabel", 16)
+		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		header_row.add_child(heading)
+		_enable_section_drop_and_reorder(heading, group, section)
+
 		if _sort.selected == SortOrder.MANUAL:
 			var saved: PackedStringArray = _preferences.get_value("card_order", section, PackedStringArray())
 			_apply_order(cards, saved, func(build: DeveloperBuild): return build.scene_path)
+
+		if cards.is_empty() and not is_collapsed:
+			var drop_hint := PanelContainer.new()
+			var hint_text := (
+				"Drag any build here, click R.I.B. on a card, or use Edit to rest builds here."
+				if section == RIB_SECTION
+				else "No builds here. Drag any build onto this section to move it here."
+			)
+			drop_hint.add_child(_label(hint_text, "MutedLabel", 14))
+			_enable_empty_section_drop(drop_hint, section)
+			group.add_child(drop_hint)
+
 		for build: DeveloperBuild in cards:
-			var button := _add_card(group, build, dates[build.scene_path])
-			if _first_build_button == null:
+			var button := _add_card(group, build, dates[build.scene_path], section, is_collapsed)
+			if fallback_button == null:
+				fallback_button = button
+			if not is_collapsed and _first_build_button == null:
 				_first_build_button = button
+
+	if _first_build_button == null:
+		_first_build_button = fallback_button
 	if available.is_empty():
 		_catalog.add_child(_label("No builds are currently available.", "MutedLabel", 18))
+
+
+func _normalized_saved_sections(raw: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for entry in raw:
+		var norm := normalize_section(entry)
+		if not out.has(norm):
+			out.append(norm)
+	return out
 
 
 func _apply_order(items: Array, saved: PackedStringArray, key: Callable) -> void:
@@ -131,15 +210,22 @@ func _apply_order(items: Array, saved: PackedStringArray, key: Callable) -> void
 	items.sort_custom(func(a, b): return ranks[key.call(a)] < ranks[key.call(b)])
 
 
-func _add_card(group: VBoxContainer, build: DeveloperBuild, timestamp: int) -> Button:
+func _add_card(
+	group: VBoxContainer,
+	build: DeveloperBuild,
+	timestamp: int,
+	current_section: String,
+	is_collapsed: bool
+) -> Button:
 	var card := PanelContainer.new()
 	card.set_meta("catalog_key", build.scene_path)
+	card.visible = not is_collapsed
 	group.add_child(card)
-	_enable_reorder(card, card, _title(build), "card_order")
+	_enable_card_drag_and_drop(card, build, current_section)
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 10)
 	card.add_child(row)
 	var details := VBoxContainer.new()
 	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -156,12 +242,28 @@ func _add_card(group: VBoxContainer, build: DeveloperBuild, timestamp: int) -> B
 	var credit := "AI: %s  ·  " % build.credit if not build.credit.is_empty() else ""
 	details.add_child(_label(credit + date, "MutedLabel", 14))
 
+	var rib_button := Button.new()
+	rib_button.theme_type_variation = &"QuietButton"
+	rib_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if current_section == RIB_SECTION:
+		var home_section := normalize_section(build.section)
+		rib_button.text = "Restore"
+		rib_button.custom_minimum_size = Vector2(74, 36)
+		rib_button.tooltip_text = "Restore to " + home_section
+		rib_button.pressed.connect(restore_build_section.bind(build))
+	else:
+		rib_button.text = "R.I.B."
+		rib_button.custom_minimum_size = Vector2(58, 36)
+		rib_button.tooltip_text = "Move to " + RIB_SECTION
+		rib_button.pressed.connect(move_build_to_section.bind(build.scene_path, RIB_SECTION, "", false))
+	row.add_child(rib_button)
+
 	var edit_button := Button.new()
 	edit_button.text = "Edit"
 	edit_button.theme_type_variation = &"QuietButton"
 	edit_button.custom_minimum_size = Vector2(58, 36)
 	edit_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	edit_button.tooltip_text = "Edit title and description"
+	edit_button.tooltip_text = "Edit title, section, and description"
 	edit_button.pressed.connect(_start_edit.bind(build))
 	row.add_child(edit_button)
 
@@ -175,41 +277,168 @@ func _add_card(group: VBoxContainer, build: DeveloperBuild, timestamp: int) -> B
 	return button
 
 
-func _enable_reorder(handle: Control, item: Control, caption: String, order_type: String) -> void:
-	handle.mouse_filter = Control.MOUSE_FILTER_STOP
-	handle.mouse_force_pass_scroll_events = true
-	handle.tooltip_text = "Drag above or below another " + ("section" if order_type == "sections" else "build in this section")
-	handle.set_drag_forwarding(
+func _enable_section_drop_and_reorder(heading: Control, group: Control, section: String) -> void:
+	heading.mouse_filter = Control.MOUSE_FILTER_STOP
+	heading.mouse_force_pass_scroll_events = true
+	heading.tooltip_text = "Drag to reorder sections, or drop any build here to move it into " + section
+	heading.set_drag_forwarding(
 		func(_position: Vector2):
-			var preview := PanelContainer.new()
-			preview.theme = theme
-			var label := _label(caption, "", 16)
-			label.custom_minimum_size.x = 210
-			preview.add_child(label)
-			handle.set_drag_preview(preview)
-			return item,
+			_set_drag_preview(heading, section)
+			return {"kind": "section", "node": group, "section": section},
 		func(_position: Vector2, data: Variant):
-			return data is Control and data != item and data.get_parent() == item.get_parent(),
+			if not (data is Dictionary):
+				return false
+			var kind: String = data.get("kind", "")
+			if kind == "section":
+				return data.get("section", "") != section
+			return kind == "card",
 		func(position: Vector2, data: Variant):
-			_reorder(data, item, position.y >= handle.size.y / 2.0, order_type)
+			if not (data is Dictionary):
+				return
+			var kind: String = data.get("kind", "")
+			if kind == "section":
+				_reorder_section(data.get("section", ""), section, position.y >= heading.size.y / 2.0)
+			elif kind == "card":
+				move_build_to_section(data.get("scene_path", ""), section, "", false)
 	)
 
 
-func _reorder(source: Control, target: Control, below: bool, order_type: String) -> void:
-	var container := target.get_parent()
+func _enable_card_drag_and_drop(card: Control, build: DeveloperBuild, current_section: String) -> void:
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_force_pass_scroll_events = true
+	card.tooltip_text = "Drag above/below any build (even in another section or R.I.B.) to move it"
+	card.set_drag_forwarding(
+		func(_position: Vector2):
+			_set_drag_preview(card, _title(build))
+			return {
+				"kind": "card",
+				"node": card,
+				"scene_path": build.scene_path,
+				"section": current_section,
+			},
+		func(_position: Vector2, data: Variant):
+			return data is Dictionary and data.get("kind", "") == "card" and data.get("node", null) != card,
+		func(position: Vector2, data: Variant):
+			if not (data is Dictionary) or data.get("kind", "") != "card":
+				return
+			move_build_to_section(
+				data.get("scene_path", ""),
+				current_section,
+				build.scene_path,
+				position.y >= card.size.y / 2.0
+			)
+	)
+
+
+func _enable_empty_section_drop(drop_box: Control, section: String) -> void:
+	drop_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	drop_box.mouse_force_pass_scroll_events = true
+	drop_box.set_drag_forwarding(
+		func(_position: Vector2):
+			return null,
+		func(_position: Vector2, data: Variant):
+			return data is Dictionary and data.get("kind", "") == "card",
+		func(_position: Vector2, data: Variant):
+			if data is Dictionary and data.get("kind", "") == "card":
+				move_build_to_section(data.get("scene_path", ""), section, "", false)
+	)
+
+
+func _set_drag_preview(handle: Control, caption: String) -> void:
+	var preview := PanelContainer.new()
+	preview.theme = theme
+	var label := _label(caption, "", 16)
+	label.custom_minimum_size.x = 210
+	preview.add_child(label)
+	handle.set_drag_preview(preview)
+
+
+func _current_section_keys() -> PackedStringArray:
 	var keys := PackedStringArray()
-	for child in container.get_children():
-		if child != source and child.has_meta("catalog_key"):
+	for child in _catalog.get_children():
+		if child.has_meta("catalog_key"):
 			keys.append(child.get_meta("catalog_key"))
-	var target_index := keys.find(target.get_meta("catalog_key"))
-	keys.insert(target_index + int(below), source.get_meta("catalog_key"))
-	if order_type == "sections":
-		_preferences.set_value("ordering", "sections", keys)
+	return keys
+
+
+func _current_card_keys(section: String) -> PackedStringArray:
+	var keys := PackedStringArray()
+	for group in _catalog.get_children():
+		if group.get_meta("catalog_key", "") != section:
+			continue
+		for child in group.get_children():
+			if child.has_meta("catalog_key"):
+				keys.append(child.get_meta("catalog_key"))
+		break
+	return keys
+
+
+func _reorder_section(source_section: String, target_section: String, below: bool) -> void:
+	var keys := _current_section_keys()
+	var source_index := keys.find(source_section)
+	if source_index != -1:
+		keys.remove_at(source_index)
+	var target_index := keys.find(target_section)
+	if target_index == -1:
+		keys.append(source_section)
 	else:
-		_preferences.set_value("card_order", container.get_meta("catalog_key"), keys)
+		keys.insert(target_index + int(below), source_section)
+	_preferences.set_value("ordering", "sections", keys)
 	_sort.select(SortOrder.MANUAL)
 	_save_sort()
 	_refresh_at_scroll.call_deferred()
+
+
+func move_build_to_section(
+	scene_path: String,
+	target_section: String,
+	target_scene_path: String = "",
+	below: bool = false
+) -> void:
+	if scene_path.is_empty():
+		return
+	var dest_section := normalize_section(target_section)
+	var all_sections := _current_section_keys()
+	if not _preferences.has_section_key("ordering", "sections"):
+		_preferences.set_value("ordering", "sections", all_sections)
+
+	for sec in all_sections:
+		var keys := _current_card_keys(sec)
+		var existing := keys.find(scene_path)
+		if existing != -1 and sec != dest_section:
+			keys.remove_at(existing)
+			_preferences.set_value("card_order", sec, keys)
+
+	var dest_keys := _current_card_keys(dest_section)
+	var dup_index := dest_keys.find(scene_path)
+	if dup_index != -1:
+		dest_keys.remove_at(dup_index)
+	if target_scene_path.is_empty():
+		dest_keys.insert(0, scene_path)
+	else:
+		var target_index := dest_keys.find(target_scene_path)
+		if target_index == -1:
+			dest_keys.append(scene_path)
+		else:
+			dest_keys.insert(target_index + int(below), scene_path)
+
+	_preferences.set_value("section_overrides", scene_path, dest_section)
+	_preferences.set_value("card_order", dest_section, dest_keys)
+	_sort.select(SortOrder.MANUAL)
+	_save_sort()
+	_refresh_at_scroll.call_deferred()
+
+
+func restore_build_section(build: DeveloperBuild) -> void:
+	var home_section := normalize_section(build.section)
+	move_build_to_section(build.scene_path, home_section, "", false)
+
+
+func _toggle_section_collapsed(section: String) -> void:
+	var current: bool = bool(_preferences.get_value("collapsed_sections", section, false))
+	_preferences.set_value("collapsed_sections", section, not current)
+	_save_preferences()
+	_refresh_at_scroll()
 
 
 func _process(delta: float) -> void:
@@ -235,6 +464,9 @@ func _save_sort() -> void:
 func _start_edit(build: DeveloperBuild) -> void:
 	_editing = build
 	_edit_title.text = _title(build)
+	var current_sec := _effective_section(build)
+	var sec_index := SECTIONS.find(current_sec)
+	_edit_section.select(sec_index if sec_index != -1 else 0)
 	_edit_summary.text = _preferences.get_value("summaries", build.scene_path, build.summary)
 	_edit.get_ok_button().disabled = _edit_title.text.strip_edges().is_empty()
 	_edit.popup_centered()
@@ -244,10 +476,14 @@ func _start_edit(build: DeveloperBuild) -> void:
 
 func _save_edit() -> void:
 	var title := _edit_title.text.strip_edges()
-	if title.is_empty():
+	if title.is_empty() or _editing == null:
 		return
 	_preferences.set_value("titles", _editing.scene_path, title)
 	_preferences.set_value("summaries", _editing.scene_path, _edit_summary.text.strip_edges())
+	var chosen_section := SECTIONS[clampi(_edit_section.selected, 0, SECTIONS.size() - 1)]
+	if chosen_section != _effective_section(_editing):
+		move_build_to_section(_editing.scene_path, chosen_section, "", false)
+		return
 	_save_preferences()
 	_refresh_at_scroll()
 

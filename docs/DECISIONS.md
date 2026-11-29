@@ -1,5 +1,10 @@
 # Decisions
 
+### 2026-11-29 · Group Developers Page into five sections with cross-section Manual order and R.I.B.
+Area: Launcher · Status: Decided
+
+Consolidated the Developers Page into five sections (`RTS Forest builds`, `RTS Desert builds`, `RPG Forest builds`, `RPG Desert builds`, and `R.I.B. - RestIng Builds`) with collapsible section toggles, cross-section drag-and-drop in `Manual order`, section selection in `Edit`, and one-click `R.I.B.` / `Restore` buttons so older studies can be parked without losing them. Evidence: `tests/test_developers_page.gd`.
+
 ### 2026-11-28 · Reuse Desert's forces in Forest 2 Astra
 
 The owner chose Mission 1 Desert as the visual model and requested a second forest layout around the same units, buildings and Orichalcum rock. The terrain follows the forest goal. The new Play card sits alongside the first Forest for comparison. [Map and captures](RTS_MISSION_1_FOREST.md#forest-2-astra)

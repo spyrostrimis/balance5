@@ -1013,6 +1013,16 @@ Area: Art
 A flat-camera view with no perspective shrinking—characters and tiles stay the exact same pixel size at the top and bottom of the screen, like *Sea of Stars* or *Chrono Trigger*.
 *Also:* orthographic
 
+### Wipe
+Area: Transitions
+
+A moving boundary that reveals the next scene. A straight wipe moves across the screen. A clock wipe sweeps around the centre like a clock hand. [Fight 4 examples](FOREST_TRANSITION_STUDY.md)
+
+### Handoff
+Area: Controls
+
+The moment the next part of the game starts accepting the player’s commands. In the Forest study, movement and fire from the cave finish before the mission accepts a fresh order. [Forest handoff](FOREST_TRANSITION_STUDY.md#shared-handoff)
+
 ### Isometric projection
 Area: Art
 

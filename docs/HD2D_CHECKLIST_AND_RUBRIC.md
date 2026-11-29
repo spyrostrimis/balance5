@@ -78,6 +78,12 @@ RTS acceptance view is now **1920 × 1080** (fullscreen Forward+), Detailed HD a
 
 [Miasaki evidence](RTS_REUSABLE_2_CARBON_MIASAKI.md)
 
+## Forest to The First Claim · 2026-11-30
+
+- [x] All four comparisons start at the same far passage after the bats and reach the original Forest mission at Command framing.
+- [x] Matched one-second wipes reveal from the left or sweep clockwise. The black briefing waits for a fresh press.
+- [x] The follow route uses the real Commander on MainRoad and past BaseDriveway. She stops with Blue before the HUD and control arrive. [Fullscreen comparison](FOREST_TRANSITION_STUDY.md)
+
 ## 2D Painted Forest Fight 4 · 2026-11-25
 
 - [x] Floor diamonds project at ±30°. Camera translation, zoom, figure height, aim and movement carry across the doorway in both directions.

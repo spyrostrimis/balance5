@@ -20,6 +20,8 @@ Run `tests/test_rts_mission_1_forest_2_astra.gd` headless after moving pieces. R
 
 ## Play
 
+To reach this mission from the cleared Fight 4 cave, open **Forest to The First Claim — Transition Study** from the RPG Forest section. [Four approaches](FOREST_TRANSITION_STUDY.md)
+
 Open **Developers Page → Forest RTS builds → RTS Mission 1 – Forest → Play**. **RTS Forest Kit → View** shows the kit. You command Blue. All the desert map's controls apply:
 
 | Key | Does |

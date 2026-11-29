@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/forest_transition/forest_transition.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/ui/launcher_theme.tres" id="2"]
+
+[node name="ForestTransition" type="Node"]
+script = ExtResource("1")
+metadata/owns_catalog_button = true
+
+[node name="CaveViewport" type="SubViewport" parent="."]
+disable_input = true
+size = Vector2i(1376, 768)
+
+[node name="Presentation" type="CanvasLayer" parent="."]
+layer = 21
+
+[node name="CaveFrame" type="TextureRect" parent="Presentation"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Shade" type="ColorRect" parent="Presentation"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.014, 0.016, 0.022, 1)
+
+[node name="Chooser" type="CenterContainer" parent="Presentation"]
+unique_name_in_owner = true
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="Card" type="PanelContainer" parent="Presentation/Chooser"]
+custom_minimum_size = Vector2(530, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Presentation/Chooser/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 15
+
+[node name="Options" type="VBoxContainer" parent="Presentation/Chooser/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 13
+
+[node name="Heading" type="Label" parent="Presentation/Chooser/Card/Margin/Options"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+text = "Forest to The First Claim"
+
+[node name="Variant" type="OptionButton" parent="Presentation/Chooser/Card/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Presentation/Chooser/Card/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.80, 0.69, 1)
+
+[node name="Replay" type="Button" parent="Presentation/Chooser/Card/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Replay from cave entrance"
+
+[node name="FullRoute" type="Button" parent="Presentation/Chooser/Card/Margin/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"QuietButton"
+text = "Play the full route from the forest"
+
+[node name="Keys" type="Label" parent="Presentation/Chooser/Card/Margin/Options"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 15
+text = "WASD or arrows move   ·   Mouse aims and fires
+F5 compares again   ·   Esc returns to Developers Page"
+
+[node name="Briefing" type="CenterContainer" parent="Presentation"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="Copy" type="VBoxContainer" parent="Presentation/Briefing"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Heading" type="Label" parent="Presentation/Briefing/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.55, 1)
+theme_override_font_sizes/font_size = 39
+text = "MISSION 1 — THE FIRST CLAIM"
+horizontal_alignment = 1
+
+[node name="Objective" type="Label" parent="Presentation/Briefing/Copy"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Secure the Orichalcum rock."
+horizontal_alignment = 1
+
+[node name="Victory" type="Label" parent="Presentation/Briefing/Copy"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Hold the field uncontested, or eliminate all Red forces."
+horizontal_alignment = 1
+
+[node name="Continue" type="Label" parent="Presentation/Briefing/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.77, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+text = "Press Enter or click to begin."
+horizontal_alignment = 1
+
+[node name="ReleaseHint" type="Label" parent="Presentation"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -69.0
+offset_bottom = -38.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0.045, 0.055, 0.05, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 19
+text = "Release the movement keys and mouse buttons to take command"
+horizontal_alignment = 1

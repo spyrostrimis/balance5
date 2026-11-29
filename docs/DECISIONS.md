@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-11-30 · Compare four handoffs from Fight 4 into Forest Mission 1
+
+Area: RPG and RTS · Status: Trying
+
+The owner chose the far cave passage after the bats and the original Forest mission at Desert’s established Command framing. Give the four handoffs a shared replay point and the same arrival state. The owner will choose the transition after playing. [Transition study](FOREST_TRANSITION_STUDY.md)
+
 ### 2026-11-29 · Fit Fight 4 collision to her stance and the painted path
 
 Area: RPG · Status: Verified

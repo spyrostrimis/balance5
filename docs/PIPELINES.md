@@ -1,5 +1,11 @@
 # Pipelines
 
+## Compare RPG-to-RTS transitions
+
+1. Use one marked threshold and the original playable scenes. Hold the destination’s combat, objective and input while it is on screen during the transition.
+2. Compare wipes with the same two frames and duration. For a follow pass, match the feet across the covered change of location and move the actual destination unit on its playable path.
+3. Verify the normal mission opening against a direct launch. Test fresh selection, orders and minimap clicks after releasing the last RPG input. Record each variant from the same replay point at 1920 × 1080 fullscreen in Forward+. [Commands and evidence](FOREST_TRANSITION_STUDY.md)
+
 ## Prepare the Astra forest paintings
 
 Keep the four original sheets in `assets/source_inputs/forest_astra/`. Run `tools/python/make_astra_paint.py` to cut the silhouettes, remove translucent background haze, blend the edges of the ground tiles and write Detailed and Pixel textures. The pieces in `scenes/rts/forest_kit/astra/` inherit the kit placement parameters and supply the fresh paintings. The unit material strengthens the paint on the original animation frames. Compare the opening and eastern force at the same zoom after importing.

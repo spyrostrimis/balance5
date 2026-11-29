@@ -1,5 +1,13 @@
 # Experiment Log & Hard-Won Lessons
 
+## Forest to The First Claim · 2026-11-30
+
+Found the owner’s rear cave opening beyond the encounter and set the walk-through threshold inside its shadow. The first recording exposed the dark padding at the far edge of the cave painting. Framing the whole chamber at the threshold kept its walls visible and gave the wipes a consistent departing shot.
+
+The follow route initially caught on the squad in the next road cell. Walking through the driveway junction and around the squad’s east side kept the real RTS Commander moving until she reached her usual position. At the shadow cut, her boots match on screen and the camera then opens out to reveal the troops, road and Orichalcum. The wipe and briefing variants use the same starting forces and Command camera.
+
+The 1920 × 1080 Forward+ run verified the two wipe directions, briefing, complete approach from the RPG spawn, four quick replays, held input, camera handoff and the first order and minimap pan. The Fight 4, Desert and Forest suites all passed. [Play and comparison](FOREST_TRANSITION_STUDY.md)
+
 ## Astra forest repaint · 2026-11-29
 
 Generated four paintings for woodland silhouettes, ground surfaces, the river and field props including faction radar dishes. The first grass and gravel pass revealed a mirror pattern at Command zoom. Blending just the tile margins kept the interior brushwork asymmetric. A first colour pass flattened the brightest red armour, so the final treatment mixes the faction colour with the original shading and applies it separately to each army.

@@ -60,6 +60,7 @@ var shot_count := 0
 var contact_count := 0
 var blocked_count := 0
 var bats_killed := 0
+var passage_enabled := false
 var bats: Array[Bat] = []
 var bolts: Array[Bolt] = []
 var _sparks: Array[Spark] = []
@@ -67,6 +68,7 @@ var _encounter_started := false
 var _fire_pressed := false
 var _clear_notice := 0.0
 var _shell: Dictionary
+var _passage_gate: StaticBody2D
 
 @onready var commander: CharacterBody2D = $Actors/Commander
 @onready var hero = $Actors/Commander/Art
@@ -80,17 +82,20 @@ var _shell: Dictionary
 
 func _ready() -> void:
 	var window := get_window()
-	_shell = {
-		"title": window.title, "size": window.size,
-		"design": window.content_scale_size, "mode": window.content_scale_mode,
-		"aspect": window.content_scale_aspect,
-	}
-	window.title = "Balance · 2D Painted Forest Fight 4"
-	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	window.content_scale_size = VIEW
-	window.size = VIEW
-	_add_boundary(Layout.FLOOR)
+	if get_viewport() == window:
+		_shell = {
+			"title": window.title, "size": window.size,
+			"design": window.content_scale_size, "mode": window.content_scale_mode,
+			"aspect": window.content_scale_aspect,
+		}
+		window.title = "Balance · 2D Painted Forest Fight 4"
+		window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		window.content_scale_size = VIEW
+		window.size = VIEW
+	_add_boundary(Layout.floor_with_passage() if passage_enabled else Layout.FLOOR)
+	if passage_enabled:
+		_passage_gate = _add_boundary([Layout.PASSAGE_GATE_LEFT, Layout.PASSAGE_GATE_RIGHT])
 	_add_boundary(Layout.ROCK)
 	_add_boundary(Layout.FOREST_STONE, WALK_ONLY_MASK)
 	effects.draw.connect(_draw_effects)
@@ -108,19 +113,21 @@ func _exit_tree() -> void:
 		window.size = _shell.size
 
 
-func reset() -> void:
-	commander.position = Layout.SPAWN
+func reset(cleared_passage := false) -> void:
+	var replay := passage_enabled and cleared_passage
+	commander.position = Layout.PASSAGE_REPLAY if replay else Layout.SPAWN
 	commander.velocity = Vector2.ZERO
-	camera.position = Layout.SPAWN + CAMERA_BIAS
+	camera.zoom = Vector2.ONE
+	camera.position = _camera_target(commander.position)
 	camera.force_update_scroll()
-	aim = Vector2.RIGHT
+	aim = Vector2(0.6, -0.8) if replay else Vector2.RIGHT
 	fire_delay = 0.0
 	shot_count = 0
 	contact_count = 0
 	blocked_count = 0
 	bats_killed = 0
 	hero.distance_walked = 0.0
-	_encounter_started = false
+	_encounter_started = replay
 	_fire_pressed = false
 	_clear_notice = 0.0
 	clear_label.hide()
@@ -136,16 +143,24 @@ func reset() -> void:
 		$Actors.add_child(bat)
 		bat.hide()
 		bats.append(bat)
+		if replay:
+			bat.hit(Vector2.ZERO)
+			bat.timer = 0.0
+	if replay:
+		bats_killed = bats.size()
+	if _passage_gate != null:
+		_passage_gate.collision_layer = 0 if replay else SOLID_MASK
 	gun_pivot = commander.position + grip_for(aim)
 	_update_art(Vector2.ZERO)
 	effects.queue_redraw()
 
 
-func _add_boundary(points: Array, collision_layer := SOLID_MASK) -> void:
+func _add_boundary(points: Array, collision_layer := SOLID_MASK) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = collision_layer
 	body.collision_mask = 0
-	for i in points.size():
+	var edge_count := 1 if points.size() == 2 else points.size()
+	for i in edge_count:
 		var edge := SegmentShape2D.new()
 		edge.a = points[i]
 		edge.b = points[(i + 1) % points.size()]
@@ -153,6 +168,7 @@ func _add_boundary(points: Array, collision_layer := SOLID_MASK) -> void:
 		collision.shape = edge
 		body.add_child(collision)
 	add_child(body)
+	return body
 
 
 func _physics_process(delta: float) -> void:
@@ -176,13 +192,23 @@ func step(move: Vector2, target: Vector2, fire: bool, delta: float) -> void:
 	commander.velocity = ISO * ground_move * SPEED
 	commander.move_and_slide()
 	var travel := commander.position - previous
-	var camera_error := commander.position + CAMERA_BIAS - camera.position
+	var camera_error := _camera_target(commander.position) - camera.position
 	camera_error -= camera_error.clamp(-CAMERA_LEEWAY, CAMERA_LEEWAY)
 	camera.position += camera_error * (1.0 - exp(-9.0 * delta))
 	_track_aim(target)
 	_update_art(travel)
 	_update_encounter(delta)
 	_update_shots(fire, delta)
+
+
+func _camera_target(feet: Vector2) -> Vector2:
+	var target := feet + CAMERA_BIAS
+	if passage_enabled:
+		# Let the Commander move to the upper right of the framed chamber
+		# instead of tracking her into the dark padding beyond the painting.
+		target.x = minf(target.x, 1960.0)
+		target.y = maxf(target.y, -62.0)
+	return target
 
 
 static func grip_for(direction: Vector2) -> Vector2:
@@ -208,6 +234,9 @@ func _update_art(travel: Vector2) -> void:
 	cavern.modulate.a = smoothstep(1000.0, 1165.0, feet.x)
 	roof.modulate.a = 1.0 - smoothstep(1240.0, 1360.0, feet.x)
 	hero.light = Color.WHITE.lerp(Color(0.86, 0.83, 0.91), shade)
+	if passage_enabled and feet.x > Layout.PASSAGE_GATE_LEFT.x:
+		var shadow := smoothstep(212.0, 267.0, -feet.y)
+		hero.light = hero.light.lerp(Color(0.52, 0.48, 0.58), shadow)
 	hero.pivot = gun_pivot - feet
 	hero.direction = aim
 	hero.moving = travel.length_squared() > 0.04
@@ -295,6 +324,8 @@ func _advance_bolt(bolt: Bolt, delta: float) -> bool:
 		_sparks.append(Spark.new(start + bolt.direction * stop_at, bolt.direction, IMPACT, 0.29, Vector2(76, 76)))
 		if bats_killed == bats.size():
 			_clear_notice = 2.8
+			if _passage_gate != null:
+				_passage_gate.collision_layer = 0
 		return true
 	if not wall.is_empty():
 		_wall_impact(wall.position - SHOT_HEIGHT)

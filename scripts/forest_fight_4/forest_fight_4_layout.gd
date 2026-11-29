@@ -4,6 +4,11 @@ extends RefCounted
 const SPAWN := Vector2(652, 459)
 const DOOR := Vector2(1185, 183)
 const CHAMBER := Vector2(1815, 41)
+const PASSAGE_GATE_LEFT := Vector2(2215, -224)
+const PASSAGE_GATE_RIGHT := Vector2(2350, -235)
+const PASSAGE_REPLAY := Vector2(2251, -184)
+const PASSAGE_THRESHOLD := Rect2(2250, -285, 103, 48)
+const PASSAGE_SHADOW := Vector2(2302, -262)
 const FLOOR := [
 	# Walkable earth beside the southwest fence and overhanging canopy.
 	Vector2(461, 640), Vector2(445, 611), Vector2(441, 569), Vector2(439, 535), Vector2(455, 465),
@@ -35,6 +40,13 @@ const BAT_SPACE := [
 	Vector2(2255, -131), Vector2(2330, 5), Vector2(2220, 178), Vector2(1880, 245),
 	Vector2(1540, 161),
 ]
+
+
+static func floor_with_passage() -> Array:
+	var opening := FLOOR.find(Vector2(2317, -233))
+	var pocket := [PASSAGE_GATE_LEFT, Vector2(2258, -279), Vector2(2334, -292),
+		PASSAGE_GATE_RIGHT]
+	return FLOOR.slice(0, opening) + pocket + FLOOR.slice(opening + 1)
 
 
 static func flight_position(target: Vector2) -> Vector2:

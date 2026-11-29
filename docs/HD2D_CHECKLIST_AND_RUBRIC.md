@@ -1,5 +1,11 @@
 # HD-2D Visual Checklist & Regression Rubric
 
+## Astra forest repaint · 2026-11-29
+
+- [x] Inspect the new terrain, riverbanks and faction radar dishes in Detailed and the opening in Pixel. Capture both forces at 1920 × 1080 fullscreen.
+- [x] Compare Blue and Red with the previous Astra opening and eastern road at matching positions. Check tank paint, helmets, commander silhouettes and the visible HQ.
+- [ ] Owner judges the new art and armour colours in motion. [Comparison](../render_captures/rts_mission_1_forest_2_astra/unit_colour_comparison.png)
+
 ## RTS Mission 1 – Forest 2 Astra · 2026-11-28
 
 - [x] Inspect the [whole field and Command view](RTS_MISSION_1_FOREST.md#forest-2-astra) from fullscreen 1920 × 1080 Forward+. Identify the northwest river, southwest HQ, central rock, eastern approach and southeast gravel.

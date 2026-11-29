@@ -8,9 +8,9 @@
 
 ## Forest 2 Astra
 
-**Developers Page → Forest RTS builds → RTS Mission 1 – Forest 2 Astra → Play** opens the second layout of *The First Claim*. You command Blue. **G** starts Red's advance, **V** switches Detailed and Pixel, **Z** changes zoom and **Esc** returns to the library.
+**Developers Page → RTS Forest builds → RTS Mission 1 – Forest 2 Astra → Play** opens the second layout of *The First Claim*. You command Blue. **G** starts Red's advance, **V** switches Detailed and Pixel, **Z** changes zoom and **Esc** returns to the library.
 
-The layout follows the owner's forest goal. Blue starts on southwest gravel. The road bends past the field headquarters and joins the amber clearing from below. Red approaches from the east. A winding river seals the far northwest bank. Openings in the trees lead to the northeast glade and southeast gravel field. The headquarters, outposts, resource rock, soldier paintings and portraits all come from Desert. Each army has three rifle squads, a tank and a commander.
+The layout follows the owner's forest goal. Blue starts on southwest gravel. The road bends past the field headquarters and joins the amber clearing from below. Red approaches from the east. A winding river seals the far northwest bank. Openings in the trees lead to the northeast glade and southeast gravel field. The headquarters, resource rock, units and portraits come from Desert. The soldiers and tanks use stronger cobalt and scarlet field colours. Blue and Red each have a newly painted radar dish. Astra’s trees, riverbanks, grass, gravel, flowers, stones, ferns, fallen wood and road earth come from four original ImageGen sheets. [Source paintings](../assets/source_inputs/forest_astra/) · [Previous Astra painting at the same camera](../render_captures/rts_mission_1_forest_2_astra/prior_paint_command.png) Each army has three rifle squads, a tank and a commander.
 
 ![Forest 2 Astra battlefield](../render_captures/rts_mission_1_forest_2_astra/02_battlefield.png)
 

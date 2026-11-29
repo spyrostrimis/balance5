@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/grass_flowers.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/grass_flowers_hd.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/grass_flowers_pixel.png" id="pixel"]
+
+[node name="GrassFlowers" instance=ExtResource("base")]
+detailed_texture_override = ExtResource("paint")
+pixel_texture_override = ExtResource("pixel")

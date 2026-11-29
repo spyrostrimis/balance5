@@ -1,5 +1,10 @@
 # Decisions
 
+### 2026-11-29 · Give Astra its own forest paintings
+
+**RTS art · Owner direction implemented.** Keep the Desert headquarters, Orichalcum rock and units. Strengthen the faction colours and generate the rest of the battlefield art, including two radar outposts. [Astra map](RTS_MISSION_1_FOREST.md#forest-2-astra)
+
+
 ### 2026-11-29 · Group Developers Page into five sections with cross-section Manual order and R.I.B.
 Area: Launcher · Status: Decided
 

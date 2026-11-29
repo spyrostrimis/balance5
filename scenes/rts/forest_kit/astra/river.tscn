@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/river.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/river_hd.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/river_pixel.png" id="pixel"]
+
+[node name="River" instance=ExtResource("base")]
+detailed_texture_override = ExtResource("paint")
+pixel_texture_override = ExtResource("pixel")
+
+[node name="Course" parent="." index="0"]
+texture = ExtResource("paint")

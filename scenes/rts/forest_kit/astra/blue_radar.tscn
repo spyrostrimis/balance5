@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/rts/desert_kit/pieces/outpost_pad.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/blue_radar_hd.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_astra/blue_radar_pixel.png" id="pixel"]
+
+[node name="BlueRadar" instance=ExtResource("base")]
+detailed_texture_override = ExtResource("paint")
+pixel_texture_override = ExtResource("pixel")

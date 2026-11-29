@@ -584,8 +584,8 @@ section = "RTS Forest builds"
 title = "RTS Mission 1 – Forest 2 Astra"
 summary = "Lead Blue from its southwest field headquarters to the Orichalcum clearing. A winding river bounds the northwest woods, and Red approaches along the eastern road. G activates Red, 1–7 visit landmarks, and Esc returns."
 scene_path = "res://scenes/maps/rts_mission_1_forest_2_astra.tscn"
-credit = "Codex (Astra layout), with the shared Desert and Forest kits"
-built_utc = "2026-11-28 20:11:47"
+credit = "Codex and ImageGen (Astra forest and radar paintings), with Desert forces and HQ"
+built_utc = "2026-11-29 21:10:18"
 action = "Play"
 
 [node name="OpeningScreen" type="Control"]

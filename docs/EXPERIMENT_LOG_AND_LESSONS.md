@@ -1,5 +1,11 @@
 # Experiment Log & Hard-Won Lessons
 
+## Astra forest repaint · 2026-11-29
+
+Generated four paintings for woodland silhouettes, ground surfaces, the river and field props including faction radar dishes. The first grass and gravel pass revealed a mirror pattern at Command zoom. Blending just the tile margins kept the interior brushwork asymmetric. A first colour pass flattened the brightest red armour, so the final treatment mixes the faction colour with the original shading and applies it separately to each army.
+
+The repainted map retains the tested approaches and hold area. Both tanks contested the rock, Red reached the gravel, infantry entered the glade, and Blue and Red each won the hold in the scripted encounters. [Original Astra](../render_captures/rts_mission_1_forest_2_astra/prior_paint_field.png) · [Repaint](../render_captures/rts_mission_1_forest_2_astra/02_battlefield.png) · [Faction colours at playing size](../render_captures/rts_mission_1_forest_2_astra/unit_colour_comparison.png)
+
 ## Forest 2 Astra · 2026-11-28
 
 Overlapping the existing forest paintings produced the continuous woodland in the reference. The first fullscreen pass exposed two cuts that were too narrow for a tank, one into the northeast glade and one into the southeast gravel. Moving the offending tree groups opened both. Red's tank initially caught on a friendly squad despite adequate terrain width. Moving the infantry up the shoulder and the tank below them let it drive directly to the rock.

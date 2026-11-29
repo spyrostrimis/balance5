@@ -18,6 +18,7 @@ const DUNE_SHADER := preload("res://assets/shaders/rts_carbon_dune.gdshader")
 const HOLD_RADIUS := 138.0
 const HOLD_DURATION := 30.0
 
+@export var unit_material: Material
 @export var start_pixel_mode := false
 @export var start_close_zoom := false
 @export_dir var detailed_art_directory := ""
@@ -251,10 +252,17 @@ func _record_initial_spawns() -> void:
 		})
 
 
+func _apply_unit_paint(unit: RtsCarbonUnit) -> void:
+	if unit_material != null:
+		unit.material = unit_material
+		unit.set_instance_shader_parameter("red_faction", unit.team == RtsCarbonUnit.Team.RED)
+
+
 func _setup_units() -> void:
 	for child in world_ysort.get_children():
 		var u := child as RtsCarbonUnit
 		if u != null:
+			_apply_unit_paint(u)
 			u.setup(self, grid, pixel_mode, detailed_art_directory, visual_squad_spacing)
 
 
@@ -901,6 +909,7 @@ func reset_encounter() -> void:
 		nu.turn_rate = float(sp["turn_rate"])
 		nu.position = sp["pos"] as Vector2
 		world_ysort.add_child(nu)
+		_apply_unit_paint(nu)
 		nu.setup(self, grid, pixel_mode, detailed_art_directory, visual_squad_spacing)
 
 	set_camera_focus(Vector2(548.0, 432.0))

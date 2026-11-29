@@ -1,5 +1,10 @@
 # Pipelines
 
+## Prepare the Astra forest paintings
+
+Keep the four original sheets in `assets/source_inputs/forest_astra/`. Run `tools/python/make_astra_paint.py` to cut the silhouettes, remove translucent background haze, blend the edges of the ground tiles and write Detailed and Pixel textures. The pieces in `scenes/rts/forest_kit/astra/` inherit the kit placement parameters and supply the fresh paintings. The unit material strengthens the paint on the original animation frames. Compare the opening and eastern force at the same zoom after importing.
+
+
 ## Lay out an RTS map around an existing army
 
 1. Set the mission's art folder to the army kit and its ground art folder to the terrain kit. Check a soldier and its portrait in the running game. Desert and Carbon have identically named paintings in different folders.

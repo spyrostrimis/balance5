@@ -29,9 +29,10 @@ func _run() -> void:
 	_check(map.get_living_units().size() == 10, "Both armies have a commander and four troops")
 	_check(squad._tex_main.resource_path == desert.detailed_art_directory + "/blue_soldier_hd.png",
 			"Command view loads the Desert soldiers")
+	_check(blue.material != null and red.material == blue.material, "Both armies use the stronger field colours")
 	map.apply_visual_mode(true)
 	_check(squad._tex_main.resource_path == desert.detailed_art_directory + "/blue_soldier_pixel.png"
-			and map._sand_px.resource_path.begins_with(KIT_ART), "Pixel uses Desert soldiers and forest grass")
+			and map._sand_px.resource_path.begins_with("res://assets/textures/rts/forest_astra/"), "Pixel uses Desert soldiers and forest grass")
 	map.apply_visual_mode(false)
 	desert.free()
 

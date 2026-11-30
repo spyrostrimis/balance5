@@ -249,6 +249,7 @@ func apply_visual_mode(use_pixel: bool) -> void:
 		var sm := d.material as ShaderMaterial
 		if sm != null:
 			sm.set_shader_parameter("smooth_wind", smooth_wind)
+			sm.set_shader_parameter("tile_world", ground_tile_world)
 
 
 ## Fords and bridges (layer_role "crossing") reopen the ground their footprint covers, even over a

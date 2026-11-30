@@ -87,6 +87,8 @@ The commander script defaults to D4b. With a `route` object assigned it clamps t
 
 **RTS Mission 1 – Forest 2 Astra** is the owner's second forest layout, in `scenes/maps/rts_mission_1_forest_2_astra.tscn`. It uses Desert's army art with stronger faction colours and original Astra paintings in `scenes/rts/forest_kit/astra/`. After editing it, also run `tests/test_rts_mission_1_forest_2_astra.gd`. [Map and editing guide](docs/RTS_MISSION_1_FOREST.md#forest-2-astra)
 
+**RTS Mission 1 - Forest 3 Argon** (`scenes/maps/rts_mission_1_forest_3_argon.tscn`) combines the best `forest_kit` paintings with Desert's buildings, Orichalcum rock and HQ-matched popped-colour units (`assets/textures/rts/forest_3_argon/`), marker-stone dirt plaza, periodic de-striped grass, sunlit meadow knolls (`meadow_knoll`), meadow bushes (`meadow_bush_large`, `flowering_shrub`) and flared road joins (`dirt_road_join`). After editing it, run `tests/test_rts_mission_1_forest_3_argon.gd`. [Map and prompts](docs/RTS_MISSION_1_FOREST.md#forest-3-argon)
+
 1. ~~Select, move and attack with four troops plus the commander per side.~~ Done on `scenes/maps/rts_test_map.tscn` (2D, 32 px grid, AStarGrid2D, one unit per tile, placeholder discs). Run `tests/test_rts_test_map.gd` headless and `tests/capture_rts_test_map.gd` windowed after RTS changes.
 2. Tune the existing opponent, Mend and hold timer into a contested opening in Mission 1. Keep balancing changes switchable so they can be judged against the familiar encounter.
 3. Improve unit and objective visibility at Command zoom. Finish the briefing, result and retry, and verify both victory conditions for each side.

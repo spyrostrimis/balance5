@@ -6,6 +6,20 @@
 
 ![Opening at Command zoom](../render_captures/rts_mission_1_forest/01_opening_command_hd.png)
 
+## Forest 3 Argon
+
+**Developers Page → RTS Forest builds → RTS Mission 1 - Forest 3 Argon → Play** (`scenes/maps/rts_mission_1_forest_3_argon.tscn`) builds the Forest reference goal around `RTS Mission 1 – Desert`'s buildings (`BlueFieldHQ`, `OutpostPad`), central `OrichalcumOutcrop`, and forces, with stronger popped unit colours matched to the royal sapphire blue of Blue's Field Headquarters banner (`#1260F5` / `#3690FF`) and vivid scarlet-crimson (`#EA2020` / `#FF4A36`) for Red.
+
+- **What it keeps from `assets/source_inputs/forest_kit/`:** the top-down painted tree clusters (`tree_cluster_large/medium/small`), single conifers, broadleafs, red maples (`maple_tree_red`), forest verges (`forest_verge`), river strip (`river_strip.png`), stepping-stone tank ford and wooden bridge (`river_crossings.png`), mossy boulders, rock slab, fallen log, stump, wildflowers, stones, ferns, packed-dirt road strip (`dirt_road_strip.png`), clearings, gravel pads and grass tile.
+- **What `tools/godot/build_rts_forest_3.gd` (and `tools/python/make_rts_forest_3.py`) upgrades in `assets/textures/rts/forest_3_argon/`:**
+  - **Popped unit sheets and portraits:** Blue soldiers, Blue Commander (with brightened ivory scarf) and Blue Tank hull/turret match the vivid royal sapphire blue of the Blue Field HQ banner; Red soldiers, Red Commander and Red Tank hull/turret pop in vivid scarlet-crimson instead of dark maroon.
+  - **Marker-stone dirt plaza & flared road joins:** adds the reference goal's ring of 26 pale painted limestone marker stones around `dirt_clearing_plaza` and adds `dirt_road_join` (`scenes/rts/forest_kit/pieces/dirt_road_join.tscn`) to flare the roads into the clearing and base pad.
+  - **Seamless periodic de-striped meadow grass & gentle sunlit knolls:** removes both the diagonal yellow stripe bands and the 512 px tile-roll seam from `grass_tile.png`, and adds `meadow_knoll` (`scenes/rts/forest_kit/pieces/meadow_knoll.tscn`) in the `Dunes` relief layer (`rts_carbon_dune.gdshader` updated to honour `tile_world`) so units gently rise and catch upper-left slope lighting across the meadow.
+  - **Meadow bushes, flowering shrubs & understory-shaded tree clusters:** adds `meadow_bush_large` and `flowering_shrub` to `scenes/rts/forest_kit/pieces/` and bakes a soft dark forest-floor understory shadow under the trunk cores of the tree clusters.
+  - **Planet skin A/B switch (`P`):** toggles live between **Forest 3 Argon** and **Forest 1 Kit** without changing blocked ground.
+- **ChatGPT prompts for optional custom sheets in `assets/source_inputs/rts_forest_3/`:** see [`assets/source_inputs/rts_forest_3/PROMPTS.md`](../assets/source_inputs/rts_forest_3/PROMPTS.md) (with reference crops staged in `assets/source_inputs/rts_forest_3/refs/`). Re-run `build_rts_forest_3.gd` or `make_rts_forest_3.py` after saving new sheets there.
+- **Checks:** run `tests/test_rts_mission_1_forest_3_argon.gd` headless and fullscreen Forward+ with `-- --capture`. Captures live in `render_captures/rts_mission_1_forest_3_argon/`.
+
 ## Forest 2 Astra
 
 **Developers Page → RTS Forest builds → RTS Mission 1 – Forest 2 Astra → Play** opens the second layout of *The First Claim*. You command Blue. **G** starts Red's advance, **V** switches Detailed and Pixel, **Z** changes zoom and **Esc** returns to the library.

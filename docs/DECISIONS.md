@@ -1,5 +1,10 @@
 # Decisions
 
+### 2026-11-30 · Build RTS Mission 1 - Forest 3 Argon with HQ-matched popped unit colours, marker-stone plaza, periodic de-striped meadow grass and new forest kit pieces
+Area: RTS · Status: Trying
+
+Built `scenes/maps/rts_mission_1_forest_3_argon.tscn` (`RTS Mission 1 - Forest 3 Argon`) keeping the best top-down paintings from `assets/source_inputs/forest_kit/` and combining them with `RTS Mission 1 – Desert`'s buildings (`BlueFieldHQ`, `OutpostPad`), central `OrichalcumOutcrop`, and forces. Upgraded unit sheets and portraits in `assets/textures/rts/forest_3_argon/` so Blue soldiers, Commander and Tank pop with the vivid royal sapphire blue of Blue's Field Headquarters banner (`saturation 0.66 -> 0.89`, `value 0.71 -> 0.79`) and Red soldiers, Commander and Tank pop with vivid scarlet-crimson (`saturation 0.72 -> 0.92`, `value 0.42 -> 0.73`). Added the reference goal's ring of 26 pale limestone marker stones around the central dirt clearing, eliminated the 512 px grass tile seam and diagonal yellow striping with true opposite-edge periodic cross-fading, updated `rts_carbon_dune.gdshader` to respect `tile_world` for gentle sunlit `meadow_knoll` rises, and added four reusable forest kit pieces (`dirt_road_join`, `meadow_bush_large`, `flowering_shrub`, `meadow_knoll`) plus ChatGPT prompts in `assets/source_inputs/rts_forest_3/PROMPTS.md`. Evidence: `tests/test_rts_mission_1_forest_3_argon.gd`, `render_captures/rts_mission_1_forest_3_argon/`, `docs/RTS_MISSION_1_FOREST.md#forest-3-argon`.
+
 ### 2026-11-30 · Compare four handoffs from Fight 4 into Forest Mission 1
 
 Area: RPG and RTS · Status: Trying
@@ -15,7 +20,6 @@ Use a rounded shape across both boots. Trace the walking limits along the path s
 ### 2026-11-29 · Give Astra its own forest paintings
 
 **RTS art · Owner direction implemented.** Keep the Desert headquarters, Orichalcum rock and units. Strengthen the faction colours and generate the rest of the battlefield art, including two radar outposts. [Astra map](RTS_MISSION_1_FOREST.md#forest-2-astra)
-
 
 ### 2026-11-29 · Group Developers Page into five sections with cross-section Manual order and R.I.B.
 Area: Launcher · Status: Decided

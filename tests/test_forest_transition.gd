@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless end-to-end checks. Use --record with Forward+ fullscreen for
-## the four real-time segments and matched handoff evidence.
+## the real-time comparison and matched handoff evidence.
 
 const Study := preload("res://scripts/forest_transition/forest_transition.gd")
 const Scene := preload("res://scenes/forest_transition/forest_transition.tscn")
@@ -58,9 +58,9 @@ func _run() -> void:
 
 	await _full_route()
 	await _menu()
-	for choice in range(4):
+	for choice in Study.Variant.size():
 		await _replay(choice)
-		if choice < Study.Variant.FOLLOW:
+		if choice < Study.Variant.CAMERA:
 			await _menu()
 	await _escape()
 	print("Forest transitions %s" % ("PASS" if failures == 0 else "FAIL (%d)" % failures))
@@ -174,11 +174,11 @@ func _replay(choice: Study.Variant) -> void:
 			check(study.mission.selection.is_empty(), "briefing click has not selected or ordered a unit")
 			_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
 	else:
-		if choice == Study.Variant.FOLLOW:
+		if choice in [Study.Variant.FOLLOW, Study.Variant.CAMERA]:
 			if recording:
 				_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
 				_key(KEY_D, false)
-			await _verify_centered_walk()
+			await _verify_centered_walk(choice == Study.Variant.CAMERA)
 		if recording:
 			_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
 			_key(KEY_D, false)
@@ -198,28 +198,43 @@ func _replay(choice: Study.Variant) -> void:
 	print("Replay %s checked" % choice)
 
 
-func _verify_centered_walk() -> void:
-	await _wait_stage(Study.Stage.SHADOW)
+func _verify_centered_walk(camera_only: bool) -> void:
+	var exit_stage := Study.Stage.IRIS_OUT if camera_only else Study.Stage.SHADOW
+	await _wait_stage(exit_stage)
 	var cave_zoom := study.rpg.camera.zoom
 	var fixed_zoom := cave_zoom == Vector2.ONE
-	while study.stage == Study.Stage.SHADOW:
+	var reached_black := false
+	var cave_stayed_visible := true
+	while study.stage == exit_stage:
 		fixed_zoom = fixed_zoom and study.rpg.camera.zoom == cave_zoom
+		if camera_only:
+			reached_black = reached_black or is_equal_approx(study._iris_material.get_shader_parameter("darkness"), 1.0)
+			cave_stayed_visible = cave_stayed_visible and study.cave_frame.visible and not study.mission.visible
 		await process_frame
 	check(fixed_zoom, "centering in the cave preserves the RPG zoom")
 	await _wait_stage(Study.Stage.WALK)
 	var cave_boot := study.rpg.commander.get_global_transform_with_canvas().origin / Vector2(study.cave_view.size)
 	check(cave_boot.distance_to(Study.FOLLOW_BOOT) < 0.015, "the cave pan centers the Commander before going outside")
+	if camera_only:
+		check(reached_black and cave_stayed_visible and not study.cave_frame.visible
+			and not study._iris_material.get_shader_parameter("closing"), "the scene changes at full black before the fade-in")
 	var max_offset := 0.0
 	var passed_ferns := false
+	var native_art := true
+	var reveal_zoom := study.mission.camera.zoom.x
 	for tick in 720:
 		if study.stage != Study.Stage.WALK:
 			break
 		var commander := study.field_commander
-		var anchor: Vector2 = commander.global_position + study._costume.position
+		var anchor: Vector2 = commander.global_position + Vector2(0, 6) + commander._draw_origin()
 		var viewport_pos := study.mission.get_canvas_transform() * anchor
 		max_offset = maxf(max_offset, absf(viewport_pos.x / root.get_visible_rect().size.x - 0.5))
 		passed_ferns = passed_ferns or Rect2(94, 537, 66, 45).has_point(commander.position)
+		native_art = native_art and study._costume == null and commander.self_modulate.a == 1.0
 		await process_frame
+	if camera_only:
+		check(native_art, "Follow the Camera uses the fully visible RTS unit throughout the walk")
+		check(reveal_zoom > study.mission.camera.zoom.x, "the outdoor camera pulls back to normal Command zoom")
 	check(study.stage == Study.Stage.SETTLE and passed_ferns, "the actual Commander walks through the west forest gap before settling")
 	check(max_offset < 0.015, "the Commander stays horizontally centered until arrival (%f viewport widths)" % max_offset)
 

@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-12-01 · Try Follow the Camera as a fifth transition
+
+Area: RPG and RTS · Status: Trying
+
+The owner asked to close the cave view from the edges to black, then fade up on the Commander in her normal RTS form. Use the same woodland approach as Follow the Commander, easing the camera back while she walks to Blue. [Comparison](FOREST_TRANSITION_STUDY.md)
+
 ### 2026-11-30 · Match the two wipe edges and hold cave scale
 
 Area: RPG and RTS · Status: Trying

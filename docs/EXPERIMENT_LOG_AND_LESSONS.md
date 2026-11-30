@@ -12,6 +12,8 @@ The 1920 × 1080 Forward+ run verified the two wipe directions, briefing, comple
 
 **Second follow-up.** Applied the same blurred colour blend across the straight and clock boundaries. The cave camera now pans at its original zoom and the pullback to Command begins after emergence. Checked the cave zoom and the Commander’s centered position before the outdoors reveal. [Current fullscreen comparison](FOREST_TRANSITION_STUDY.md#evidence)
 
+**Follow the Camera, 2026-12-01.** Added a fifth variant using the same forest route. The iris holds at full black for the scene swap, then fades up while the camera pulls back. The normal RTS Commander walks from the first forest frame through the ferns to her authored position. The test checks that her RPG costume is absent throughout that walk and that the camera reaches the same Command framing before the first order. [Five-transition fullscreen comparison](FOREST_TRANSITION_STUDY.md#evidence)
+
 ## Astra forest repaint · 2026-11-29
 
 Generated four paintings for woodland silhouettes, ground surfaces, the river and field props including faction radar dishes. The first grass and gravel pass revealed a mirror pattern at Command zoom. Blending just the tile margins kept the interior brushwork asymmetric. A first colour pass flattened the brightest red armour, so the final treatment mixes the faction colour with the original shading and applies it separately to each army.

@@ -6,7 +6,7 @@ The trail and cave share one [isometric view](GLOSSARY.md#isometric-projection),
 
 The three bats circle, cue their dive and break away from contact with an armour spark. Their shadows mark the ground below them. One hit to the visible body brings a bat down during a low pass. Rock stops shots. After the third kill the player can walk back outside.
 
-The separate **Forest to The First Claim** Play card opens the far cave passage after the fight and lets you compare four ways into Blue’s Forest mission. [Transition study](FOREST_TRANSITION_STUDY.md)
+The separate **Forest to The First Claim** Play card opens the far cave passage after the fight and lets you compare five ways into Blue’s Forest mission. [Transition study](FOREST_TRANSITION_STUDY.md)
 
 ## Forward+ evidence
 

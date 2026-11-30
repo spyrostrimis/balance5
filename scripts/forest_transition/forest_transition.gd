@@ -2,19 +2,23 @@ extends Node
 ## Runs the existing RPG and mission with independent cameras. The RTS is
 ## rendered in the main viewport and becomes the interactive scene in place.
 
-enum Variant { WIPE, CLOCK, BRIEFING, FOLLOW }
-enum Stage { MENU, CAVE, WIPE, FADE_OUT, BRIEFING, FADE_IN, SHADOW, WALK, SETTLE, RELEASE, LIVE }
+enum Variant { WIPE, CLOCK, BRIEFING, FOLLOW, CAMERA }
+enum Stage { MENU, CAVE, WIPE, FADE_OUT, BRIEFING, FADE_IN, SHADOW, IRIS_OUT, WALK, SETTLE, RELEASE, LIVE }
 
 const FIGHT := preload("res://scenes/forest_fight_4/forest_fight_4.tscn")
 const RPG := preload("res://scripts/forest_fight_4/forest_fight_4.gd")
 const Layout := preload("res://scripts/forest_fight_4/forest_fight_4_layout.gd")
 const FOREST := preload("res://scenes/maps/rts_mission_1_forest.tscn")
 const WIPE := preload("res://scripts/forest_transition/forest_wipe.gdshader")
+const IRIS := preload("res://scripts/forest_transition/forest_iris.gdshader")
 const EXIT_GROUND := preload("res://scripts/forest_transition/woodland_ground.gdshader")
 const EXIT_ROCK := preload("res://assets/textures/forest_transition/west_exit.png")
 const EXIT_TREES := preload("res://assets/textures/rts/forest_kit/tree_cluster_medium_hd.png")
 const WIPE_SECONDS := 1.12
 const CLOCK_SECONDS := 2.30
+const IRIS_CLOSE_SECONDS := 0.88
+const IRIS_BLACK_BEAT := 0.12
+const CAMERA_REVEAL_SECONDS := 0.72
 const TAKE_COMMAND_DELAY := 1.22
 const FOLLOW_BOOT := Vector2(0.5, 0.59)
 const WEST_EXIT := Vector2(18, 572)
@@ -23,6 +27,7 @@ const NOTES := [
 	"The same soft colour blend sweeps clockwise from twelve o’clock.",
 	"Read the mission at your own pace, then take command.",
 	"Follow the Commander through the west woods to her waiting troops.",
+	"The cave closes to black, then the camera follows her RTS unit through the trees.",
 ]
 const HANDOFF_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER]
 const HANDOFF_BUTTONS := [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
@@ -36,6 +41,7 @@ var field_commander: RtsCarbonUnit
 var _exit_label: Label
 var _elapsed := 0.0
 var _wipe_material := ShaderMaterial.new()
+var _iris_material := ShaderMaterial.new()
 var _briefing_armed := false
 var _fire_latched := false
 var _held_keys := {}
@@ -58,6 +64,7 @@ var _woodland_canopy: Node2D
 @onready var cave_view: SubViewport = $CaveViewport
 @onready var cave_frame: TextureRect = %CaveFrame
 @onready var shade: ColorRect = %Shade
+@onready var iris: ColorRect = %Iris
 @onready var chooser: Control = %Chooser
 @onready var selector: OptionButton = %Variant
 @onready var briefing: Control = %Briefing
@@ -84,8 +91,10 @@ func _ready() -> void:
 	cave_frame.texture = cave_view.get_texture()
 	_wipe_material.shader = WIPE
 	cave_frame.material = _wipe_material
+	_iris_material.shader = IRIS
+	iris.material = _iris_material
 	_make_passage_marker()
-	for label in ["Left-to-right wipe", "Clock wipe", "Black mission briefing", "Follow the Commander"]:
+	for label in ["Left-to-right wipe", "Clock wipe", "Black mission briefing", "Follow the Commander", "Follow the Camera"]:
 		selector.add_item(label)
 	selector.item_selected.connect(func(index: int) -> void: %Description.text = NOTES[index])
 	%FullRoute.pressed.connect(func() -> void: start.call_deferred(selector.selected, false))
@@ -158,6 +167,7 @@ func _discard_mission() -> void:
 
 
 func _show_cave() -> void:
+	iris.hide()
 	cave_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_wipe_material.set_shader_parameter("progress", 0.0)
 	_wipe_material.set_shader_parameter("scene_alpha", 1.0)
@@ -188,7 +198,7 @@ func _physics_process(delta: float) -> void:
 		var fire := _fire_latched or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		_fire_latched = false
 		step_cave(rpg._movement_input(), aim_at, fire, delta)
-	elif stage == Stage.SHADOW:
+	elif stage in [Stage.SHADOW, Stage.IRIS_OUT]:
 		var toward := rpg.commander.position.direction_to(Layout.PASSAGE_SHADOW)
 		var move := toward * minf(1.0, rpg.commander.position.distance_to(Layout.PASSAGE_SHADOW) / 12.0)
 		var look := Vector2.RIGHT.lerp(Vector2(0.6, -0.8), 1.0 - smoothstep(0.16, 0.57, _elapsed))
@@ -222,9 +232,15 @@ func _cross_passage() -> void:
 			_set_stage(Stage.WIPE)
 		Variant.BRIEFING:
 			_set_stage(Stage.FADE_OUT)
-		Variant.FOLLOW:
+		Variant.FOLLOW, Variant.CAMERA:
 			_cave_pan_from = rpg.camera.position
-			_set_stage(Stage.SHADOW)
+			if variant == Variant.CAMERA:
+				_iris_material.set_shader_parameter("closing", true)
+				_iris_material.set_shader_parameter("darkness", 0.0)
+				iris.show()
+				_set_stage(Stage.IRIS_OUT)
+			else:
+				_set_stage(Stage.SHADOW)
 
 
 func _process(delta: float) -> void:
@@ -251,6 +267,10 @@ func _process(delta: float) -> void:
 		Stage.SHADOW:
 			_set_shade(0.62 * smoothstep(0.48, 0.92, _elapsed))
 			if _elapsed >= 0.94:
+				_begin_road_walk()
+		Stage.IRIS_OUT:
+			_iris_material.set_shader_parameter("darkness", smoothstep(0.0, IRIS_CLOSE_SECONDS, _elapsed))
+			if _elapsed >= IRIS_CLOSE_SECONDS + IRIS_BLACK_BEAT:
 				_begin_road_walk()
 		Stage.WALK:
 			_walk_road(delta)
@@ -287,26 +307,31 @@ func _begin_road_walk() -> void:
 		_distance += _route[i - 1].distance_to(_route[i])
 	_traveled = 0.0
 	_route_index = 0
-	var viewport_size := get_viewport().get_visible_rect().size
 	_command_center = mission.camera.position
 	_command_zoom = mission.camera.zoom
 	_command_facing = field_commander.facing
 	_add_woodland_exit()
 
-	# This is the live RTS Commander. Her near-view costume uses the same
-	# art and foot anchor as Fight 4 while the camera is still close.
 	field_commander.global_position = start_point
 	field_commander._update_cell_claim()
 	field_commander.facing = start_point.direction_to(_route[0])
-	field_commander.self_modulate.a = 0.0
-	_costume = rpg.hero.duplicate(Node.DUPLICATE_SCRIPTS) as Node2D
-	field_commander.add_child(_costume)
-	_costume.position = Vector2(0, 6) + field_commander._draw_origin()
-	_start_scale = (viewport_size / Vector2(cave_view.size)) * rpg.camera.zoom / _near_zoom()
-	_costume.scale = _start_scale
-	_costume.direction = field_commander.facing
-	_costume.light = rpg.hero.light
-	_costume.update_look()
+	if variant == Variant.FOLLOW:
+		# Follow the Commander uses the close RPG art on the same actor
+		# until the camera is far enough out for the normal unit art.
+		field_commander.self_modulate.a = 0.0
+		_costume = rpg.hero.duplicate(Node.DUPLICATE_SCRIPTS) as Node2D
+		field_commander.add_child(_costume)
+		_costume.position = Vector2(0, 6) + field_commander._draw_origin()
+		var viewport_size := get_viewport().get_visible_rect().size
+		_start_scale = (viewport_size / Vector2(cave_view.size)) * rpg.camera.zoom / _near_zoom()
+		_costume.scale = _start_scale
+		_costume.direction = field_commander.facing
+		_costume.light = rpg.hero.light
+		_costume.update_look()
+	else:
+		# The forest and the native RTS unit replace the cave at full black.
+		_hide_cave()
+		_iris_material.set_shader_parameter("closing", false)
 	field_commander.command_move(_route[0])
 	_show_mission(false)
 	_frame_road(0.0)
@@ -355,8 +380,9 @@ func _follow_center(boot: Vector2, viewport_size: Vector2, zoom: Vector2) -> Vec
 
 func _frame_road(progress: float) -> void:
 	var camera := mission.camera
-	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(0.05, 0.98, progress))
-	var anchor := field_commander.global_position + _costume.position
+	var pull_start := 0.0 if variant == Variant.CAMERA else 0.05
+	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(pull_start, 0.98, progress))
+	var anchor := field_commander.global_position + Vector2(0, 6) + field_commander._draw_origin()
 	camera.position = _follow_center(anchor, get_viewport().get_visible_rect().size, camera.zoom)
 	camera.force_update_scroll()
 
@@ -367,6 +393,22 @@ func _walk_road(delta: float) -> void:
 	var travel := before.distance_to(field_commander.global_position)
 	_traveled += travel
 	var progress := clampf(_traveled / _distance, 0.0, 1.0)
+	if _costume != null:
+		_blend_commander_art(travel, progress)
+	elif iris.visible:
+		_iris_material.set_shader_parameter("darkness", 1.0 - smoothstep(0.0, CAMERA_REVEAL_SECONDS, _elapsed))
+		if _elapsed >= CAMERA_REVEAL_SECONDS:
+			iris.hide()
+	_frame_road(progress)
+	if field_commander.order == RtsCarbonUnit.Order.NONE and field_commander.global_position.distance_to(_route[_route_index]) < 2.0:
+		_route_index += 1
+		if _route_index < _route.size():
+			field_commander.command_move(_route[_route_index])
+		else:
+			_finish_road()
+
+
+func _blend_commander_art(travel: float, progress: float) -> void:
 	_costume.direction = field_commander.facing
 	_costume.pivot = RPG.grip_for(_costume.direction)
 	_costume.muzzle = _costume.pivot + _costume.direction * 49.0
@@ -378,23 +420,17 @@ func _walk_road(delta: float) -> void:
 	field_commander.self_modulate.a = smoothstep(0.30, 0.42, progress)
 	_costume.modulate.a = 1.0 - smoothstep(0.41, 0.49, progress)
 	_costume.update_look()
-	_frame_road(progress)
 	_set_shade(0.62 * (1.0 - smoothstep(0.07, 0.66, _elapsed)))
 	if cave_frame.visible:
 		_wipe_material.set_shader_parameter("scene_alpha", 1.0 - smoothstep(0.0, 0.42, _elapsed))
 		if _elapsed >= 0.42:
 			_hide_cave()
-	if field_commander.order == RtsCarbonUnit.Order.NONE and field_commander.global_position.distance_to(_route[_route_index]) < 2.0:
-		_route_index += 1
-		if _route_index < _route.size():
-			field_commander.command_move(_route[_route_index])
-		else:
-			_finish_road()
 
 
 func _finish_road() -> void:
-	_costume.queue_free()
-	_costume = null
+	if _costume != null:
+		_costume.queue_free()
+		_costume = null
 	field_commander.self_modulate.a = 1.0
 	_arrived_facing = field_commander.facing
 	field_commander.queue_redraw()

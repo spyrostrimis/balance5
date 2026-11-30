@@ -80,9 +80,10 @@ RTS acceptance view is now **1920 × 1080** (fullscreen Forward+), Detailed HD a
 
 ## Forest to The First Claim · 2026-11-30
 
-- [x] All four comparisons start at the same far passage after the bats and reach the original Forest mission at Command framing.
+- [x] All five comparisons start at the same far passage after the bats and reach the original Forest mission at Command framing.
 - [x] Both wipes use the same blurred colour blend. The slower clock wipe starts at twelve o’clock and sweeps clockwise. The black briefing waits for a fresh press.
 - [x] The follow route centers the Commander at the cave’s regular zoom. The camera begins pulling back outdoors and keeps her centered through the woodland gap west of Blue’s headquarters. Command framing returns after she stops with Blue. [Fullscreen comparison](FOREST_TRANSITION_STUDY.md)
+- [x] Follow the Camera closes the cave image to black from the edges. The outdoor fade reveals the native RTS unit on the same woodland walk, with the camera pulling back to Command.
 
 ## 2D Painted Forest Fight 4 · 2026-11-25
 

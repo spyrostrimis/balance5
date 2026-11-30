@@ -1018,6 +1018,11 @@ Area: Transitions
 
 A moving boundary that reveals the next scene. A straight wipe moves across the screen. A clock wipe sweeps around the centre like a clock hand. [Fight 4 examples](FOREST_TRANSITION_STUDY.md)
 
+### Iris
+Area: Transitions
+
+A screen effect in which the visible part of the picture closes toward the centre or opens outward. Follow the Camera closes the cave view to black. [Forest transition examples](FOREST_TRANSITION_STUDY.md)
+
 ### Feathered edge
 Area: Transitions
 

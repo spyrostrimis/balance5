@@ -1018,6 +1018,11 @@ Area: Transitions
 
 A moving boundary that reveals the next scene. A straight wipe moves across the screen. A clock wipe sweeps around the centre like a clock hand. [Fight 4 examples](FOREST_TRANSITION_STUDY.md)
 
+### Feathered edge
+Area: Transitions
+
+A narrow zone where an edge fades gradually. The straight wipe uses a broad blurred blend, and the clock wipe uses a dark edge that fades into both pictures. [Fullscreen examples](FOREST_TRANSITION_STUDY.md)
+
 ### Handoff
 Area: Controls
 

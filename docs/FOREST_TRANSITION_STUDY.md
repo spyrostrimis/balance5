@@ -6,22 +6,22 @@ Open **Developers Page → RPG Forest builds → Forest to The First Claim — T
 
 | Variant | What to watch |
 | --- | --- |
-| Left-to-right wipe | The Forest battlefield appears on the left as a softened vertical edge travels across the cave in one second. |
-| Clock wipe | The same views and timing. The reveal starts at twelve o’clock and sweeps clockwise. |
+| Left-to-right wipe | Both pictures blend through a broad band of blur and subtle colour overlap. The edge moves across in 1.12 seconds. |
+| Clock wipe | A feathered black edge starts at twelve o’clock and sweeps clockwise over 2.30 seconds. |
 | Black mission briefing | The cave fades to black. Take time to read, then press Enter or click once to begin. |
-| Follow the Commander | She steps into the cave shadow and emerges on Forest’s actual MainRoad. The camera follows her past BaseDriveway and around the waiting squad, then settles in normal Command view before the HUD appears. |
+| Follow the Commander | The camera centers her in the cave. She emerges through a woodland exit and walks between the trees and Blue’s headquarters. The camera follows her to her troops, then settles into normal Command framing. |
 
-The follow version gives the strongest feeling of accompanying the same woman. The shadow covers the change of location and her boots pick up at the same screen position. The near view uses Fight 4’s painted costume on the actual RTS Commander, then reveals her normal unit art as the camera pulls back and the apparent view steepens. That version includes a short shadow cut between the two maps. The transition choice stays open for the owner.
+The woodland exit uses a passage cutout from Fight 4’s forest painting with the Forest kit’s live grass and trees. A shaded dissolve carries the centered Commander from the cave into this short exterior approach. The near view uses Fight 4’s painted costume on the actual RTS Commander, then reveals her normal unit art as the camera pulls back. The transition choice stays open for the owner.
 
 ## Shared handoff
 
 Each variant uses the original `scenes/maps/rts_mission_1_forest.tscn` and its modular forest kit. The mission is drawn while the units, combat and objective are held. RPG movement and mouse buttons must be released before control passes to the mission. The Commander arrives at her normal starting position and is ready to select. The opening forces, Command framing and hold timer match a direct launch. The direct Forest card still opens with its usual selection.
 
-The follow walk joins MainRoad at the southwest approach, passes the point where BaseDriveway branches, skirts the squad to its east and stops at `YSortWorld/BlueCommander`’s authored position. Her own movement and cell claims run along that route. Control returns after she settles into the formation.
+The follow walk passes the real `GroundDecals/FernsWest` on the west side of the headquarters, then turns around the north of the base and stops at `YSortWorld/BlueCommander`’s authored position. Her feet stay at the same screen position during the outdoor walk. Once she reaches the formation, the camera glides into Command framing and the HUD returns.
 
 ## Evidence
 
-The fullscreen Forward+ comparison was recorded live at 1920 × 1080 and 30 fps. It shows every variant from the same replay point through the first successful RTS order. The follow clip includes her entire road walk. [Four-transition comparison](../render_captures/forest_transition/four_transitions.mp4)
+The fullscreen Forward+ comparison was recorded live at 1920 × 1080 and 30 fps. It shows every variant from the same replay point through the first successful RTS order, including the full woodland walk. [Revised comparison](../render_captures/forest_transition/four_transitions.mp4) · [Previous comparison](../render_captures/forest_transition/before_wipe_and_follow_revision.mp4)
 
 The full route was driven from the outdoor spawn through the existing fight, with three live kills and a selection and move order in Forest. The checks also covered the closed gate before the fight, stopping after the last kill, approaching and backing away, one launch per crossing, held movement and fire, fresh Enter and click on the briefing, first minimap pan, F5 replays and Esc. The original Fight 4, Desert and Forest mission tests passed.
 

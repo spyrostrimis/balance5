@@ -6,6 +6,7 @@
 
 ## Painted tropical forest study
 
+- [x] Compare a wider blended wipe, slower dark clock wipe and centered walk through the woods west of Blue’s headquarters. [Revised transition study](FOREST_TRANSITION_STUDY.md)
 - [x] Verify four playable transitions from Fight 4’s far cave passage into the original Forest mission, including replay and the Commander’s walk to formation. [Play and comparison](FOREST_TRANSITION_STUDY.md)
 - [ ] Owner plays the four transitions and chooses how to connect the RPG to the RTS.
 - [x] Keep the Commander’s boots on clear ground beside Fight 4’s fence, boulder, cliff and cave ledge. [Matched approaches](FOREST_FIGHT_4.md#checks-and-reproduction)

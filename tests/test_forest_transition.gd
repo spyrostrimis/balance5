@@ -174,6 +174,11 @@ func _replay(choice: Study.Variant) -> void:
 			check(study.mission.selection.is_empty(), "briefing click has not selected or ordered a unit")
 			_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
 	else:
+		if choice == Study.Variant.FOLLOW:
+			if recording:
+				_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
+				_key(KEY_D, false)
+			await _verify_centered_walk()
 		if recording:
 			_mouse(MOUSE_BUTTON_LEFT, false, Vector2(452, 302))
 			_key(KEY_D, false)
@@ -191,6 +196,23 @@ func _replay(choice: Study.Variant) -> void:
 		_end_record(choice)
 		await _verify_minimap()
 	print("Replay %s checked" % choice)
+
+
+func _verify_centered_walk() -> void:
+	await _wait_stage(Study.Stage.WALK)
+	var max_offset := 0.0
+	var passed_ferns := false
+	for tick in 720:
+		if study.stage != Study.Stage.WALK:
+			break
+		var commander := study.field_commander
+		var anchor: Vector2 = commander.global_position + study._costume.position
+		var viewport_pos := study.mission.get_canvas_transform() * anchor
+		max_offset = maxf(max_offset, absf(viewport_pos.x / root.get_visible_rect().size.x - 0.5))
+		passed_ferns = passed_ferns or Rect2(94, 537, 66, 45).has_point(commander.position)
+		await process_frame
+	check(study.stage == Study.Stage.SETTLE and passed_ferns, "the actual Commander walks through the west forest gap before settling")
+	check(max_offset < 0.015, "the Commander stays horizontally centered until arrival (%f viewport widths)" % max_offset)
 
 
 func _snapshot(map: RtsMissionBattlefield) -> Dictionary:

@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-11-30 · Ease the forest transition through the west woods
+
+Area: RPG and RTS · Status: Trying
+
+Use a wide blend on the straight wipe and a slower clock wipe with a dark moving edge. Center the Commander in the cave, follow her through the woodland gap beside Blue’s base, and return to normal Command framing after she reaches the troops. [Revised comparison](FOREST_TRANSITION_STUDY.md)
+
 ### 2026-11-30 · Compare four handoffs from Fight 4 into Forest Mission 1
 
 Area: RPG and RTS · Status: Trying

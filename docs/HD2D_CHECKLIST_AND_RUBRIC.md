@@ -81,8 +81,8 @@ RTS acceptance view is now **1920 × 1080** (fullscreen Forward+), Detailed HD a
 ## Forest to The First Claim · 2026-11-30
 
 - [x] All four comparisons start at the same far passage after the bats and reach the original Forest mission at Command framing.
-- [x] Matched one-second wipes reveal from the left or sweep clockwise. The black briefing waits for a fresh press.
-- [x] The follow route uses the real Commander on MainRoad and past BaseDriveway. She stops with Blue before the HUD and control arrive. [Fullscreen comparison](FOREST_TRANSITION_STUDY.md)
+- [x] The straight wipe blends through a broad blurred band. The slower clock wipe carries a feathered black edge clockwise. The black briefing waits for a fresh press.
+- [x] The follow route centers the Commander in the cave and keeps her centered through the woodland gap west of Blue’s headquarters. Command framing returns after she stops with Blue. [Fullscreen comparison](FOREST_TRANSITION_STUDY.md)
 
 ## 2D Painted Forest Fight 4 · 2026-11-25
 

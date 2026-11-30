@@ -10,13 +10,19 @@ const RPG := preload("res://scripts/forest_fight_4/forest_fight_4.gd")
 const Layout := preload("res://scripts/forest_fight_4/forest_fight_4_layout.gd")
 const FOREST := preload("res://scenes/maps/rts_mission_1_forest.tscn")
 const WIPE := preload("res://scripts/forest_transition/forest_wipe.gdshader")
-const WIPE_SECONDS := 1.0
-const TAKE_COMMAND_DELAY := 0.85
+const EXIT_GROUND := preload("res://scripts/forest_transition/woodland_ground.gdshader")
+const EXIT_ROCK := preload("res://assets/textures/forest_transition/west_exit.png")
+const EXIT_TREES := preload("res://assets/textures/rts/forest_kit/tree_cluster_medium_hd.png")
+const WIPE_SECONDS := 1.12
+const CLOCK_SECONDS := 2.30
+const TAKE_COMMAND_DELAY := 1.22
+const FOLLOW_BOOT := Vector2(0.5, 0.59)
+const WEST_EXIT := Vector2(18, 572)
 const NOTES := [
-	"A vertical edge reveals the battlefield from left to right.",
-	"The same two views, revealed clockwise from twelve o’clock.",
+	"A broad, soft blend travels across the cave from left to right.",
+	"A dark feather sweeps slowly clockwise from twelve o’clock.",
 	"Read the mission at your own pace, then take command.",
-	"Follow the Commander along the road to her waiting troops.",
+	"Follow the Commander through the west woods to her waiting troops.",
 ]
 const HANDOFF_KEYS := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_KP_ENTER]
 const HANDOFF_BUTTONS := [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]
@@ -40,11 +46,14 @@ var _traveled := 0.0
 var _distance := 0.0
 var _costume: Node2D
 var _start_scale := Vector2.ONE
-var _match_boot := Vector2.ZERO
 var _command_center := Vector2.ZERO
 var _command_zoom := Vector2.ONE
 var _command_facing := Vector2.RIGHT
 var _arrived_facing := Vector2.RIGHT
+var _cave_pan_from := Vector2.ZERO
+var _settle_from := Vector2.ZERO
+var _woodland: Node2D
+var _woodland_canopy: Node2D
 
 @onready var cave_view: SubViewport = $CaveViewport
 @onready var cave_frame: TextureRect = %CaveFrame
@@ -136,11 +145,14 @@ func _discard_mission() -> void:
 	mission = null
 	field_commander = null
 	_costume = null
+	_woodland = null
+	_woodland_canopy = null
 
 
 func _show_cave() -> void:
 	cave_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_wipe_material.set_shader_parameter("progress", 0.0)
+	_wipe_material.set_shader_parameter("scene_alpha", 1.0)
 	cave_frame.show()
 
 
@@ -171,7 +183,13 @@ func _physics_process(delta: float) -> void:
 	elif stage == Stage.SHADOW:
 		var toward := rpg.commander.position.direction_to(Layout.PASSAGE_SHADOW)
 		var move := toward * minf(1.0, rpg.commander.position.distance_to(Layout.PASSAGE_SHADOW) / 12.0)
-		rpg.step(move, rpg.commander.position + RPG.AIM_PIVOT + toward * 440.0, false, delta)
+		var look := Vector2.RIGHT.lerp(Vector2(0.6, -0.8), 1.0 - smoothstep(0.16, 0.57, _elapsed))
+		rpg.step(move, rpg.commander.position + RPG.AIM_PIVOT + look * 440.0, false, delta)
+		var pan := smoothstep(0.0, 0.77, _elapsed)
+		rpg.camera.zoom = Vector2.ONE * lerpf(1.0, 1.55, pan)
+		var center := _follow_center(rpg.commander.position, Vector2(cave_view.size), rpg.camera.zoom)
+		rpg.camera.position = _cave_pan_from.lerp(center, pan)
+		rpg.camera.force_update_scroll()
 
 
 func step_cave(move: Vector2, aim_at: Vector2, fire: bool, delta: float) -> void:
@@ -198,6 +216,7 @@ func _cross_passage() -> void:
 		Variant.BRIEFING:
 			_set_stage(Stage.FADE_OUT)
 		Variant.FOLLOW:
+			_cave_pan_from = rpg.camera.position
 			_set_stage(Stage.SHADOW)
 
 
@@ -205,8 +224,9 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	match stage:
 		Stage.WIPE:
-			_wipe_material.set_shader_parameter("progress", minf(1.0, _elapsed / WIPE_SECONDS))
-			if _elapsed >= WIPE_SECONDS:
+			var duration := CLOCK_SECONDS if variant == Variant.CLOCK else WIPE_SECONDS
+			_wipe_material.set_shader_parameter("progress", minf(1.0, _elapsed / duration))
+			if _elapsed >= duration:
 				_request_control()
 		Stage.FADE_OUT:
 			_set_shade(smoothstep(0.0, 0.48, _elapsed))
@@ -222,8 +242,8 @@ func _process(delta: float) -> void:
 			if _elapsed >= 0.52:
 				_request_control()
 		Stage.SHADOW:
-			_set_shade(smoothstep(0.09, 0.56, _elapsed))
-			if _elapsed >= 0.60:
+			_set_shade(0.62 * smoothstep(0.48, 0.92, _elapsed))
+			if _elapsed >= 0.94:
 				_begin_road_walk()
 		Stage.WALK:
 			_walk_road(delta)
@@ -231,8 +251,13 @@ func _process(delta: float) -> void:
 			var turn := smoothstep(0.05, 0.42, _elapsed)
 			field_commander.facing = Vector2.from_angle(lerp_angle(_arrived_facing.angle(), _command_facing.angle(), turn))
 			field_commander.queue_redraw()
-			mission.hud._panel.modulate.a = smoothstep(0.13, 0.57, _elapsed)
+			mission.camera.position = _settle_from.lerp(_command_center, smoothstep(0.18, 1.03, _elapsed))
+			mission.camera.force_update_scroll()
+			mission.hud._panel.modulate.a = smoothstep(0.52, 1.11, _elapsed)
 			if _elapsed >= TAKE_COMMAND_DELAY:
+				mission.apply_zoom_framing()
+				mission.focus_view(0)
+				mission.camera.force_update_scroll()
 				_request_control()
 		Stage.RELEASE:
 			release_hint.visible = _elapsed > 0.20 and _input_is_held()
@@ -243,24 +268,23 @@ func _process(delta: float) -> void:
 
 
 func _begin_road_walk() -> void:
-	var road := mission.get_node("RoadNetwork/MainRoad") as Line2D
-	var driveway := mission.get_node("RoadNetwork/BaseDriveway") as Line2D
-	var start_point := road.to_global(road.points[2].lerp(road.points[3], 0.30))
-	var fork := driveway.to_global(driveway.points[0])
-	var road_above_fork := road.to_global(road.points[3].lerp(road.points[4], 0.51))
-	# Go around the east side of the squad waiting on the road.
-	var east_of_squad := Vector2(road_above_fork.x + 7.0, fork.y - 6.0)
-	_route.assign([fork, east_of_squad, Vector2(east_of_squad.x, 588), field_commander.global_position])
+	var start_point := WEST_EXIT
+	var ferns := mission.get_node("GroundDecals/FernsWest") as Node2D
+	# The first bend follows the open gap beside the ferns in the west
+	# of the mission. The second goes north of the headquarters pad.
+	_route.assign([ferns.global_position + Vector2(-7, 4), Vector2(171, 536),
+		Vector2(192, 485), Vector2(237, 452), Vector2(449, 452), Vector2(507, 481),
+		field_commander.global_position])
 	_distance = start_point.distance_to(_route[0])
 	for i in range(1, _route.size()):
 		_distance += _route[i - 1].distance_to(_route[i])
 	_traveled = 0.0
 	_route_index = 0
 	var viewport_size := get_viewport().get_visible_rect().size
-	_match_boot = rpg.commander.get_global_transform_with_canvas().origin / Vector2(cave_view.size) * viewport_size
 	_command_center = mission.camera.position
 	_command_zoom = mission.camera.zoom
 	_command_facing = field_commander.facing
+	_add_woodland_exit()
 
 	# This is the live RTS Commander. Her near-view costume uses the same
 	# art and foot anchor as Fight 4 while the camera is still close.
@@ -271,29 +295,62 @@ func _begin_road_walk() -> void:
 	_costume = rpg.hero.duplicate(Node.DUPLICATE_SCRIPTS) as Node2D
 	field_commander.add_child(_costume)
 	_costume.position = Vector2(0, 6) + field_commander._draw_origin()
-	_start_scale = (viewport_size / Vector2(cave_view.size)) / _near_zoom()
+	_start_scale = (viewport_size / Vector2(cave_view.size)) * rpg.camera.zoom / _near_zoom()
 	_costume.scale = _start_scale
 	_costume.direction = field_commander.facing
-	_costume.light = Color(0.85, 0.89, 0.77)
+	_costume.light = rpg.hero.light
 	_costume.update_look()
 	field_commander.command_move(_route[0])
 	_show_mission(false)
-	_hide_cave()
 	_frame_road(0.0)
 	_set_stage(Stage.WALK)
 
 
+func _add_woodland_exit() -> void:
+	_woodland = Node2D.new()
+	mission.add_child(_woodland)
+	var ground := ColorRect.new()
+	var paint := ShaderMaterial.new()
+	paint.shader = EXIT_GROUND
+	paint.set_shader_parameter("grass", mission._sand_hd)
+	ground.material = paint
+	ground.z_index = -9
+	ground.position = Vector2(-530, 240)
+	ground.size = Vector2(554, 620)
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_woodland.add_child(ground)
+	var rock := Sprite2D.new()
+	rock.texture = EXIT_ROCK
+	rock.centered = false
+	rock.position = Vector2(-138, 453)
+	rock.scale = Vector2.ONE * 0.48
+	rock.z_index = -7
+	_woodland.add_child(rock)
+	_woodland_canopy = Node2D.new()
+	_woodland_canopy.y_sort_enabled = true
+	mission.world_ysort.add_child(_woodland_canopy)
+	for point in [Vector2(-117, 527), Vector2(-142, 645)]:
+		var tree := Sprite2D.new()
+		tree.texture = EXIT_TREES
+		tree.scale = Vector2(163.0, 131.0) / EXIT_TREES.get_size()
+		tree.position = point
+		tree.offset = Vector2(0, -46) / tree.scale
+		_woodland_canopy.add_child(tree)
+
+
 func _near_zoom() -> Vector2:
-	return _command_zoom * Vector2(3.7, 3.08)
+	return _command_zoom * Vector2(3.95, 3.43)
+
+
+func _follow_center(boot: Vector2, viewport_size: Vector2, zoom: Vector2) -> Vector2:
+	return boot - (FOLLOW_BOOT - Vector2(0.5, 0.5)) * viewport_size / zoom
 
 
 func _frame_road(progress: float) -> void:
 	var camera := mission.camera
-	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(0.0, 0.94, progress))
-	var center := get_viewport().get_visible_rect().size * 0.5
+	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(0.13, 0.98, progress))
 	var anchor := field_commander.global_position + _costume.position
-	var tracking := anchor - (_match_boot - center) / camera.zoom
-	camera.position = tracking.lerp(_command_center, smoothstep(0.43, 1.0, progress))
+	camera.position = _follow_center(anchor, get_viewport().get_visible_rect().size, camera.zoom)
 	camera.force_update_scroll()
 
 
@@ -309,12 +366,17 @@ func _walk_road(delta: float) -> void:
 	_costume.moving = travel > 0.01
 	_costume.distance_walked += travel / maxf(_costume.scale.x, 0.1)
 	_costume.position = Vector2(0, 6) + field_commander._draw_origin()
-	_costume.scale = _start_scale.lerp(Vector2.ONE * 0.155, smoothstep(0.05, 0.42, progress))
-	field_commander.self_modulate.a = smoothstep(0.17, 0.25, progress)
-	_costume.modulate.a = 1.0 - smoothstep(0.24, 0.37, progress)
+	_costume.scale = _start_scale.lerp(Vector2.ONE * 0.155, smoothstep(0.08, 0.55, progress))
+	_costume.light = rpg.hero.light.lerp(Color(0.93, 0.96, 0.86), smoothstep(0.15, 1.0, _elapsed))
+	field_commander.self_modulate.a = smoothstep(0.30, 0.42, progress)
+	_costume.modulate.a = 1.0 - smoothstep(0.41, 0.49, progress)
 	_costume.update_look()
 	_frame_road(progress)
-	_set_shade(1.0 - smoothstep(0.0, 0.48, _elapsed))
+	_set_shade(0.62 * (1.0 - smoothstep(0.07, 0.66, _elapsed)))
+	if cave_frame.visible:
+		_wipe_material.set_shader_parameter("scene_alpha", 1.0 - smoothstep(0.0, 0.42, _elapsed))
+		if _elapsed >= 0.42:
+			_hide_cave()
 	if field_commander.order == RtsCarbonUnit.Order.NONE and field_commander.global_position.distance_to(_route[_route_index]) < 2.0:
 		_route_index += 1
 		if _route_index < _route.size():
@@ -329,8 +391,12 @@ func _finish_road() -> void:
 	field_commander.self_modulate.a = 1.0
 	_arrived_facing = field_commander.facing
 	field_commander.queue_redraw()
-	mission.apply_zoom_framing()
-	mission.focus_view(0)
+	_woodland.queue_free()
+	_woodland_canopy.queue_free()
+	_woodland = null
+	_woodland_canopy = null
+	_settle_from = mission.camera.position
+	mission.camera.zoom = _command_zoom
 	mission.camera.force_update_scroll()
 	mission.hud._panel.modulate.a = 0.0
 	mission.hud.show()

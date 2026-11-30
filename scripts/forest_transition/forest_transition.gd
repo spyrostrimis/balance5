@@ -20,7 +20,7 @@ const FOLLOW_BOOT := Vector2(0.5, 0.59)
 const WEST_EXIT := Vector2(18, 572)
 const NOTES := [
 	"A broad, soft blend travels across the cave from left to right.",
-	"A dark feather sweeps slowly clockwise from twelve o’clock.",
+	"The same soft colour blend sweeps clockwise from twelve o’clock.",
 	"Read the mission at your own pace, then take command.",
 	"Follow the Commander through the west woods to her waiting troops.",
 ]
@@ -73,6 +73,14 @@ func _ready() -> void:
 	rpg.set_physics_process(false)
 	rpg.set_process_unhandled_input(false)
 	rpg.set_process_unhandled_key_input(false)
+	# The full-size pan can see a little past the painted right wall.
+	var cave_shadow := ColorRect.new()
+	cave_shadow.position = rpg.cavern.position + Vector2(rpg.cavern.texture.get_width() - 8, 0)
+	cave_shadow.size = Vector2(200, rpg.cavern.texture.get_height())
+	cave_shadow.color = Color8(26, 24, 36)
+	cave_shadow.z_index = rpg.cavern.z_index - 1
+	cave_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rpg.add_child(cave_shadow)
 	cave_frame.texture = cave_view.get_texture()
 	_wipe_material.shader = WIPE
 	cave_frame.material = _wipe_material
@@ -186,7 +194,6 @@ func _physics_process(delta: float) -> void:
 		var look := Vector2.RIGHT.lerp(Vector2(0.6, -0.8), 1.0 - smoothstep(0.16, 0.57, _elapsed))
 		rpg.step(move, rpg.commander.position + RPG.AIM_PIVOT + look * 440.0, false, delta)
 		var pan := smoothstep(0.0, 0.77, _elapsed)
-		rpg.camera.zoom = Vector2.ONE * lerpf(1.0, 1.55, pan)
 		var center := _follow_center(rpg.commander.position, Vector2(cave_view.size), rpg.camera.zoom)
 		rpg.camera.position = _cave_pan_from.lerp(center, pan)
 		rpg.camera.force_update_scroll()
@@ -339,7 +346,7 @@ func _add_woodland_exit() -> void:
 
 
 func _near_zoom() -> Vector2:
-	return _command_zoom * Vector2(3.95, 3.43)
+	return _command_zoom * Vector2(3.2, 2.78)
 
 
 func _follow_center(boot: Vector2, viewport_size: Vector2, zoom: Vector2) -> Vector2:
@@ -348,7 +355,7 @@ func _follow_center(boot: Vector2, viewport_size: Vector2, zoom: Vector2) -> Vec
 
 func _frame_road(progress: float) -> void:
 	var camera := mission.camera
-	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(0.13, 0.98, progress))
+	camera.zoom = _near_zoom().lerp(_command_zoom, smoothstep(0.05, 0.98, progress))
 	var anchor := field_commander.global_position + _costume.position
 	camera.position = _follow_center(anchor, get_viewport().get_visible_rect().size, camera.zoom)
 	camera.force_update_scroll()

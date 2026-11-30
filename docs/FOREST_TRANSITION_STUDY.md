@@ -7,11 +7,11 @@ Open **Developers Page → RPG Forest builds → Forest to The First Claim — T
 | Variant | What to watch |
 | --- | --- |
 | Left-to-right wipe | Both pictures blend through a broad band of blur and subtle colour overlap. The edge moves across in 1.12 seconds. |
-| Clock wipe | A feathered black edge starts at twelve o’clock and sweeps clockwise over 2.30 seconds. |
+| Clock wipe | The same blurred colour blend sweeps clockwise from twelve o’clock over 2.30 seconds. |
 | Black mission briefing | The cave fades to black. Take time to read, then press Enter or click once to begin. |
-| Follow the Commander | The camera centers her in the cave. She emerges through a woodland exit and walks between the trees and Blue’s headquarters. The camera follows her to her troops, then settles into normal Command framing. |
+| Follow the Commander | The RPG camera pans to center her at its usual scale. She emerges through the woodland exit, where the camera starts moving toward the RTS view. |
 
-The woodland exit uses a passage cutout from Fight 4’s forest painting with the Forest kit’s live grass and trees. A shaded dissolve carries the centered Commander from the cave into this short exterior approach. The near view uses Fight 4’s painted costume on the actual RTS Commander, then reveals her normal unit art as the camera pulls back. The transition choice stays open for the owner.
+The woodland exit uses a passage cutout from Fight 4’s forest painting with the Forest kit’s live grass and trees. A shaded dissolve carries the centered Commander from the cave into this short exterior approach at the same apparent size. The near view uses Fight 4’s painted costume on the actual RTS Commander, then reveals her normal unit art as the camera pulls back outdoors. The transition choice stays open for the owner.
 
 ## Shared handoff
 
@@ -21,7 +21,7 @@ The follow walk passes the real `GroundDecals/FernsWest` on the west side of the
 
 ## Evidence
 
-The fullscreen Forward+ comparison was recorded live at 1920 × 1080 and 30 fps. It shows every variant from the same replay point through the first successful RTS order, including the full woodland walk. [Revised comparison](../render_captures/forest_transition/four_transitions.mp4) · [Previous comparison](../render_captures/forest_transition/before_wipe_and_follow_revision.mp4)
+The fullscreen Forward+ comparison was recorded live at 1920 × 1080 and 30 fps. It shows every variant from the same replay point through the first successful RTS order, including the full woodland walk. [Current comparison](../render_captures/forest_transition/four_transitions.mp4) · [Prior clock edge and cave zoom](../render_captures/forest_transition/before_clock_blend_and_fixed_cave_zoom.mp4)
 
 The full route was driven from the outdoor spawn through the existing fight, with three live kills and a selection and move order in Forest. The checks also covered the closed gate before the fight, stopping after the last kill, approaching and backing away, one launch per crossing, held movement and fire, fresh Enter and click on the briefing, first minimap pan, F5 replays and Esc. The original Fight 4, Desert and Forest mission tests passed.
 

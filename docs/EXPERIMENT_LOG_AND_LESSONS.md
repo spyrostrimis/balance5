@@ -10,6 +10,8 @@ The 1920 × 1080 Forward+ run verified the two wipe directions, briefing, comple
 
 **Follow-up.** Widened the straight edge, mixed the two live views through blur, and let the clock edge read as black at 2.30 seconds. Centered the RPG camera before a shaded dissolve to a small outdoor set attached to the west edge of the live mission. The camera then stays with the real Commander through the fern gap and around the base. The first path north of the headquarters let the outpost roof cover her, so the final route turns farther north before heading to the formation. [Revised fullscreen comparison](FOREST_TRANSITION_STUDY.md#evidence)
 
+**Second follow-up.** Applied the same blurred colour blend across the straight and clock boundaries. The cave camera now pans at its original zoom and the pullback to Command begins after emergence. Checked the cave zoom and the Commander’s centered position before the outdoors reveal. [Current fullscreen comparison](FOREST_TRANSITION_STUDY.md#evidence)
+
 ## Astra forest repaint · 2026-11-29
 
 Generated four paintings for woodland silhouettes, ground surfaces, the river and field props including faction radar dishes. The first grass and gravel pass revealed a mirror pattern at Command zoom. Blending just the tile margins kept the interior brushwork asymmetric. A first colour pass flattened the brightest red armour, so the final treatment mixes the faction colour with the original shading and applies it separately to each army.

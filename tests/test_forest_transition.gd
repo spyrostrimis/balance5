@@ -199,7 +199,16 @@ func _replay(choice: Study.Variant) -> void:
 
 
 func _verify_centered_walk() -> void:
+	await _wait_stage(Study.Stage.SHADOW)
+	var cave_zoom := study.rpg.camera.zoom
+	var fixed_zoom := cave_zoom == Vector2.ONE
+	while study.stage == Study.Stage.SHADOW:
+		fixed_zoom = fixed_zoom and study.rpg.camera.zoom == cave_zoom
+		await process_frame
+	check(fixed_zoom, "centering in the cave preserves the RPG zoom")
 	await _wait_stage(Study.Stage.WALK)
+	var cave_boot := study.rpg.commander.get_global_transform_with_canvas().origin / Vector2(study.cave_view.size)
+	check(cave_boot.distance_to(Study.FOLLOW_BOOT) < 0.015, "the cave pan centers the Commander before going outside")
 	var max_offset := 0.0
 	var passed_ferns := false
 	for tick in 720:

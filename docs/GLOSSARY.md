@@ -1021,7 +1021,7 @@ A moving boundary that reveals the next scene. A straight wipe moves across the 
 ### Feathered edge
 Area: Transitions
 
-A narrow zone where an edge fades gradually. The straight wipe uses a broad blurred blend, and the clock wipe uses a dark edge that fades into both pictures. [Fullscreen examples](FOREST_TRANSITION_STUDY.md)
+A zone where an edge fades gradually. The straight and clock wipes blend the colours from both scenes in a broad, soft band. [Fullscreen examples](FOREST_TRANSITION_STUDY.md)
 
 ### Handoff
 Area: Controls

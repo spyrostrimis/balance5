@@ -8,6 +8,8 @@
 
 To stage a woodland entrance, dress the edge of the real map with temporary scenery from the game’s paintings and kit. Track a fixed point on the character through the reveal and hold that framing until she arrives. Check the complete route for buildings that can cover the unit from the camera. [West woods example](FOREST_TRANSITION_STUDY.md)
 
+When comparing wipe shapes, keep the blur and colour blend shared and change the path of the edge. For the cave-to-woods camera move, check the original RPG zoom through the last cave frame and begin easing to the RTS view on the woodland side.
+
 ## Prepare the Astra forest paintings
 
 Keep the four original sheets in `assets/source_inputs/forest_astra/`. Run `tools/python/make_astra_paint.py` to cut the silhouettes, remove translucent background haze, blend the edges of the ground tiles and write Detailed and Pixel textures. The pieces in `scenes/rts/forest_kit/astra/` inherit the kit placement parameters and supply the fresh paintings. The unit material strengthens the paint on the original animation frames. Compare the opening and eastern force at the same zoom after importing.

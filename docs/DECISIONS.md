@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-11-30 · Match the two wipe edges and hold cave scale
+
+Area: RPG and RTS · Status: Trying
+
+The owner chose the straight wipe’s blurred colour blend for the clock edge. Pan at the RPG’s regular zoom and begin the view change after the Commander emerges outdoors. [Current comparison](FOREST_TRANSITION_STUDY.md)
+
 ### 2026-11-30 · Ease the forest transition through the west woods
 
 Area: RPG and RTS · Status: Trying

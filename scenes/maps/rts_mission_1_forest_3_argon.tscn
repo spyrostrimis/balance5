@@ -35,6 +35,11 @@
 [ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/meadow_bush_large.tscn" id="33_meadow_bush"]
 [ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/flowering_shrub.tscn" id="34_flower_shrub"]
 [ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/meadow_knoll.tscn" id="35_meadow_knoll"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/dirt_road_end.tscn" id="36_road_end"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/meadow_bush_small.tscn" id="37_bush_small"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/meadow_scrub_pair.tscn" id="38_scrub_pair"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/flowering_shrub_gold.tscn" id="39_shrub_gold"]
+[ext_resource type="PackedScene" path="res://scenes/rts/forest_kit/pieces/bramble_fern_clump.tscn" id="40_bramble_fern"]
 
 [sub_resource type="Gradient" id="Gradient_m182u"]
 offsets = PackedFloat32Array(0)
@@ -104,11 +109,11 @@ end_cap_mode = 2
 
 [node name="BaseDriveway" type="Line2D" parent="RoadNetwork"]
 texture_repeat = 2
-points = PackedVector2Array(492, 682, 422, 654, 326, 620)
+points = PackedVector2Array(456, 668, 412, 650, 326, 620)
 width = 36.0
 texture_mode = 1
 joint_mode = 2
-begin_cap_mode = 2
+begin_cap_mode = 0
 end_cap_mode = 2
 
 [node name="GroundDecals" type="Node2D" parent="."]
@@ -123,17 +128,31 @@ points = PackedVector2Array(540, -60, 478, 40, 404, 132, 306, 214, 196, 284, 84,
 position = Vector2(704, 448)
 
 [node name="PlazaJoinSW" parent="GroundDecals" instance=ExtResource("32_road_join")]
-position = Vector2(582, 574)
-rotation = -0.84
+z_index = 1
+position = Vector2(584, 568)
+rotation = -0.82
+scale = Vector2(1.08, 1.08)
 
 [node name="PlazaJoinEast" parent="GroundDecals" instance=ExtResource("32_road_join")]
-position = Vector2(882, 394)
+z_index = 1
+position = Vector2(886, 394)
 rotation = 2.86
+scale = Vector2(1.08, 1.08)
 
 [node name="BaseRoadJoin" parent="GroundDecals" instance=ExtResource("32_road_join")]
-position = Vector2(476, 676)
-rotation = -2.75
-scale = Vector2(0.85, 0.85)
+position = Vector2(468, 672)
+rotation = 0.36
+scale = Vector2(0.84, 0.84)
+
+[node name="FordSouthApron" parent="GroundDecals" instance=ExtResource("36_road_end")]
+position = Vector2(368, 248)
+rotation = 0.96
+scale = Vector2(0.86, 0.86)
+
+[node name="NortheastTrailEnd" parent="GroundDecals" instance=ExtResource("36_road_end")]
+position = Vector2(968, 224)
+rotation = 2.65
+scale = Vector2(0.82, 0.82)
 
 [node name="BlueBasePad" parent="GroundDecals" instance=ExtResource("4_gravel_base")]
 position = Vector2(272, 602)
@@ -159,10 +178,6 @@ scale = Vector2(0.76, 0.76)
 [node name="FordMeadowDirt" parent="GroundDecals" instance=ExtResource("7_dirt_long")]
 position = Vector2(216, 118)
 rotation = -0.35
-
-[node name="FordSouthApron" parent="GroundDecals" instance=ExtResource("6_dirt_round")]
-position = Vector2(386, 266)
-scale = Vector2(0.76, 0.76)
 
 [node name="FlowersNorth1" parent="GroundDecals" instance=ExtResource("8_flowers")]
 position = Vector2(556, 266)
@@ -397,20 +412,41 @@ position = Vector2(288, 344)
 [node name="MeadowBushWest" parent="YSortWorld" instance=ExtResource("34_flower_shrub")]
 position = Vector2(154, 504)
 
+[node name="MeadowScrubWest" parent="YSortWorld" instance=ExtResource("38_scrub_pair")]
+position = Vector2(242, 462)
+
 [node name="MeadowBushNorthGlade" parent="YSortWorld" instance=ExtResource("34_flower_shrub")]
 position = Vector2(968, 174)
+
+[node name="MeadowShrubGoldNorth" parent="YSortWorld" instance=ExtResource("39_shrub_gold")]
+position = Vector2(528, 224)
+
+[node name="MeadowBrambleNorth" parent="YSortWorld" instance=ExtResource("40_bramble_fern")]
+position = Vector2(854, 212)
 
 [node name="MeadowBushNE" parent="YSortWorld" instance=ExtResource("33_meadow_bush")]
 position = Vector2(1178, 224)
 
+[node name="MeadowBushSmallNE" parent="YSortWorld" instance=ExtResource("37_bush_small")]
+position = Vector2(1038, 108)
+
 [node name="MeadowBushSouth" parent="YSortWorld" instance=ExtResource("33_meadow_bush")]
 position = Vector2(786, 738)
 
-[node name="MeadowBushSE" parent="YSortWorld" instance=ExtResource("34_flower_shrub")]
-position = Vector2(1024, 796)
+[node name="MeadowScrubSouth" parent="YSortWorld" instance=ExtResource("38_scrub_pair")]
+position = Vector2(656, 756)
+
+[node name="MeadowBushSE" parent="YSortWorld" instance=ExtResource("39_shrub_gold")]
+position = Vector2(1018, 792)
+
+[node name="MeadowBrambleSE" parent="YSortWorld" instance=ExtResource("40_bramble_fern")]
+position = Vector2(1264, 676)
 
 [node name="MeadowBushBase" parent="YSortWorld" instance=ExtResource("34_flower_shrub")]
 position = Vector2(174, 672)
+
+[node name="MeadowBushSmallBase" parent="YSortWorld" instance=ExtResource("37_bush_small")]
+position = Vector2(364, 702)
 
 [node name="BlueFieldHQ" parent="YSortWorld" instance=ExtResource("21_blue_hq")]
 position = Vector2(250, 590)

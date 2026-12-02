@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rts_carbon/rts_carbon_piece.gd" id="1_piece"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_kit/bramble_fern_clump_hd.png" id="2_hd"]
+[ext_resource type="Texture2D" path="res://assets/textures/rts/forest_kit/bramble_fern_clump_pixel.png" id="3_px"]
+
+[node name="BrambleFernClump" type="Node2D"]
+script = ExtResource("1_piece")
+piece_id = "bramble_fern_clump"
+world_size = Vector2(58, 48)
+layer_role = "prop"
+draw_offset = Vector2(0, -4)
+detailed_texture_override = ExtResource("2_hd")
+pixel_texture_override = ExtResource("3_px")
+blocked_poly = PackedVector2Array()
+shadow_offset = Vector2(7, 5)
+shadow_size = Vector2(60, 42)
+shadow_alpha = 0.24
+shade_offset = Vector2(10, 8)
+shade_radii = Vector2(60, 42)
+shade_strength = 0.12
+relief_height = 0.0
+relief_radii = Vector2(110, 80)
+minimap_color = Color(0.18, 0.40, 0.16, 0.45)
+canopy_fade = false
+metadata/tags = PackedStringArray("forest", "plants")

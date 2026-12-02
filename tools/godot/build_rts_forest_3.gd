@@ -1,6 +1,7 @@
 extends SceneTree
-## Builds the popped-colour unit sheets, enhanced forest textures, and new reusable forest kit pieces
-## for RTS Mission 1 - Forest 3 Argon.
+## Builds the popped-colour unit sheets, slices all paintings from assets/source_inputs/rts_forest_3/,
+## enhances the kept forest_kit pieces, and writes the reusable forest kit piece scenes for
+## RTS Mission 1 - Forest 3 Argon.
 ##
 ## Run:
 ##   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tools/godot/build_rts_forest_3.gd
@@ -20,7 +21,8 @@ func _initialize() -> void:
 	_copy_baseline_textures()
 	_build_popped_units()
 	_build_destriped_grass()
-	_build_marker_stone_plaza_and_road_join()
+	_build_clearing_and_road_joins()
+	_build_gravel_base_and_quarry()
 	_build_enhanced_tree_clusters()
 	_build_meadow_bushes_and_shrubs()
 	_build_meadow_knoll_relief()
@@ -43,6 +45,59 @@ func _load_img(res_path: String) -> Image:
 func _save_img(img: Image, res_path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(_abs(res_path.get_base_dir()))
 	img.save_png(_abs(res_path))
+
+
+func _key_out_bg_if_opaque(img: Image) -> void:
+	# If ChatGPT returned an opaque white/light-grey background instead of alpha, key it out cleanly
+	var w := img.get_width()
+	var h := img.get_height()
+	var c0 := img.get_pixel(2, 2)
+	var c1 := img.get_pixel(w - 3, 2)
+	var c2 := img.get_pixel(2, h - 3)
+	var c3 := img.get_pixel(w - 3, h - 3)
+	if minf(minf(c0.a, c1.a), minf(c2.a, c3.a)) < 0.5:
+		return
+	var bg := (c0 + c1 + c2 + c3) * 0.25
+	for y in range(h):
+		for x in range(w):
+			var c := img.get_pixel(x, y)
+			var dist := sqrt(pow(c.r - bg.r, 2.0) + pow(c.g - bg.g, 2.0) + pow(c.b - bg.b, 2.0))
+			var a := clampf((dist - 0.05) / 0.12, 0.0, 1.0)
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, a))
+
+
+func _crop_and_fit(src: Image, region: Rect2i, target_size: Vector2i) -> Image:
+	var sub := src.get_region(region)
+	var w := sub.get_width()
+	var h := sub.get_height()
+	var min_x := w
+	var min_y := h
+	var max_x := -1
+	var max_y := -1
+	for y in range(h):
+		for x in range(w):
+			if sub.get_pixel(x, y).a > 0.04:
+				if x < min_x:
+					min_x = x
+				if y < min_y:
+					min_y = y
+				if x > max_x:
+					max_x = x
+				if y > max_y:
+					max_y = y
+	if max_x < min_x or max_y < min_y:
+		sub.resize(target_size.x, target_size.y, Image.INTERPOLATE_LANCZOS)
+		return sub
+	var tight := sub.get_region(Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1))
+	var tw := tight.get_width()
+	var th := tight.get_height()
+	var scale_k := minf(float(target_size.x) / float(tw), float(target_size.y) / float(th))
+	var rw := maxi(1, int(round(float(tw) * scale_k)))
+	var rh := maxi(1, int(round(float(th) * scale_k)))
+	tight.resize(rw, rh, Image.INTERPOLATE_LANCZOS)
+	var canvas := Image.create_empty(target_size.x, target_size.y, false, Image.FORMAT_RGBA8)
+	canvas.blit_rect(tight, Rect2i(0, 0, rw, rh), Vector2i((target_size.x - rw) / 2, (target_size.y - rh) / 2))
+	return canvas
 
 
 func _stage_refs() -> void:
@@ -92,7 +147,6 @@ func _pop_blue_image(src: Image, is_commander: bool, is_tank: bool) -> Image:
 			var ns := c.s
 			var nv := c.v
 			if weight > 0.0:
-				# Match the electric royal sapphire blue of Blue's Field HQ banner & flag (h ~ 0.603)
 				nh = lerpf(c.h, 0.603, 0.74 * weight)
 				var sat_gain := 1.54 if is_tank else 1.44
 				var sat_lift := 0.22 if is_tank else 0.19
@@ -101,7 +155,6 @@ func _pop_blue_image(src: Image, is_commander: bool, is_tank: bool) -> Image:
 				ns = clampf(c.s * (1.0 + (sat_gain - 1.0) * weight) + sat_lift * weight, 0.0, 0.98)
 				nv = clampf(c.v * (1.0 + (val_gain - 1.0) * weight) + val_lift * weight, 0.0, 1.0)
 			if is_commander:
-				# Brighten the Blue Commander's warm ivory scarf
 				var scarf_w := (1.0 - smoothstep(0.12, 0.32, c.s)) * smoothstep(0.52, 0.72, c.v)
 				if scarf_w > 0.0:
 					nv = clampf(nv + 0.13 * scarf_w, 0.0, 1.0)
@@ -210,10 +263,9 @@ func _make_periodic_tile(src: Image, band := 112) -> Image:
 
 
 func _build_destriped_grass() -> void:
-	# Start directly from raw source grass_tile.png so we don't inherit make_forest_kit.py's 512px roll seam
 	var custom_grass := SRC_FOREST_3 + "grass_meadow_tile.png"
 	var raw_grass := SRC_FOREST_KIT + "grass_tile.png"
-	var src_path := custom_grass if FileAccess.file_exists(_abs(custom_grass)) else (raw_grass if FileAccess.file_exists(_abs(raw_grass)) else (OUT_FOREST_KIT + "sand_tile_hd.png"))
+	var src_path := custom_grass if FileAccess.file_exists(_abs(custom_grass)) else raw_grass
 	var base := _load_img(src_path)
 	if base.get_width() != 1024 or base.get_height() != 1024:
 		base.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
@@ -230,7 +282,7 @@ func _build_destriped_grass() -> void:
 	var low := tiled_small.get_region(Rect2i(1024, 1024, 1024, 1024))
 
 	var out_hd := Image.create_empty(1024, 1024, false, Image.FORMAT_RGB8)
-	var target_mean := Color(0.41, 0.53, 0.135, 1.0)
+	var target_mean := Color(0.36, 0.51, 0.125, 1.0)
 	for y in range(1024):
 		for x in range(1024):
 			var orig := base.get_pixel(x, y)
@@ -238,14 +290,13 @@ func _build_destriped_grass() -> void:
 			var fine_r := orig.r - l1.r
 			var fine_g := orig.g - l1.g
 			var fine_b := orig.b - l1.b
-			# Gently flatten the diagonal macro yellow wave toward target_mean while keeping natural patches
-			var macro_r := lerpf(target_mean.r, l1.r, 0.35)
-			var macro_g := lerpf(target_mean.g, l1.g, 0.35)
-			var macro_b := lerpf(target_mean.b, l1.b, 0.35)
+			var macro_r := lerpf(target_mean.r, l1.r, 0.42)
+			var macro_g := lerpf(target_mean.g, l1.g, 0.42)
+			var macro_b := lerpf(target_mean.b, l1.b, 0.42)
 			out_hd.set_pixel(x, y, Color(
-				clampf(macro_r + fine_r * 1.06, 0.0, 1.0),
-				clampf(macro_g + fine_g * 1.06, 0.0, 1.0),
-				clampf(macro_b + fine_b * 1.06, 0.0, 1.0),
+				clampf(macro_r + fine_r * 1.04, 0.0, 1.0),
+				clampf(macro_g + fine_g * 1.04, 0.0, 1.0),
+				clampf(macro_b + fine_b * 1.04, 0.0, 1.0),
 				1.0
 			))
 	out_hd = _make_periodic_tile(out_hd, 96)
@@ -253,116 +304,129 @@ func _build_destriped_grass() -> void:
 	var out_px := out_hd.duplicate() as Image
 	out_px.resize(512, 512, Image.INTERPOLATE_NEAREST)
 	_save_img(out_px, OUT_FOREST_3 + "sand_tile_pixel.png")
-	print("ok   De-striped lush meadow grass tile (Detailed & Pixel)")
+	print("ok   Seamless periodic meadow grass tile from ", src_path.get_file())
 
 
-func _stamp_alpha(dst: Image, src: Image, dst_pos: Vector2i, tint := Color.WHITE) -> void:
-	var sw := src.get_width()
-	var sh := src.get_height()
-	var dw := dst.get_width()
-	var dh := dst.get_height()
+func _build_clearing_and_road_joins() -> void:
+	var sheet_path := SRC_FOREST_3 + "clearing_and_road_joins.png"
+	if not FileAccess.file_exists(_abs(sheet_path)):
+		return
+	var sheet := _load_img(sheet_path)
+	_key_out_bg_if_opaque(sheet)
+	var sw := sheet.get_width()
+	var sh := sheet.get_height()
+
+	# Cleanly separate the 3 pieces using their exact empty channel boundary so zero neighbor pixels bleed in:
+	# - Plaza is left of x = 63.2% (for y < 68.5%) and left of x = 60.2% (for y >= 68.5%)
+	var plaza_src := sheet.duplicate() as Image
 	for y in range(sh):
-		var dy := dst_pos.y + y
-		if dy < 0 or dy >= dh:
-			continue
+		var cut_x := int(sw * (0.632 if float(y) < float(sh) * 0.685 else 0.602))
+		for x in range(cut_x, sw):
+			plaza_src.set_pixel(x, y, Color(0, 0, 0, 0))
+
+	var min_x := sw
+	var min_y := sh
+	var max_x := 0
+	var max_y := 0
+	for y in range(sh):
 		for x in range(sw):
-			var dx := dst_pos.x + x
-			if dx < 0 or dx >= dw:
-				continue
-			var s := src.get_pixel(x, y) * tint
-			if s.a <= 0.001:
-				continue
-			var d := dst.get_pixel(dx, dy)
-			var out_a := s.a + d.a * (1.0 - s.a)
-			var out_rgb := (Color(s.r, s.g, s.b) * s.a + Color(d.r, d.g, d.b) * d.a * (1.0 - s.a)) / maxf(out_a, 0.0001)
-			dst.set_pixel(dx, dy, Color(out_rgb.r, out_rgb.g, out_rgb.b, out_a))
+			if plaza_src.get_pixel(x, y).a > 0.04:
+				min_x = mini(min_x, x)
+				min_y = mini(min_y, y)
+				max_x = maxi(max_x, x)
+				max_y = maxi(max_y, y)
+	var plaza_hd := plaza_src.get_region(Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1))
+	plaza_hd.resize(800, 576, Image.INTERPOLATE_LANCZOS)
 
-
-func _build_marker_stone_plaza_and_road_join() -> void:
-	var plaza := _load_img(OUT_FOREST_KIT + "dirt_clearing_plaza_hd.png")
-	var boulder := _load_img(OUT_FOREST_KIT + "mossy_boulder_hd.png")
-	var pw := plaza.get_width()
-	var ph := plaza.get_height()
-
-	# Prepare a pale limestone marker stone sprite from the painted boulder
-	var stone_a := boulder.duplicate() as Image
-	stone_a.resize(16, 13, Image.INTERPOLATE_LANCZOS)
-	var stone_b := stone_a.duplicate() as Image
-	stone_b.flip_x()
-	for s_img: Image in [stone_a, stone_b]:
-		for y in range(s_img.get_height()):
-			for x in range(s_img.get_width()):
-				var c: Color = s_img.get_pixel(x, y)
-				if c.a <= 0.01:
-					continue
-				# Desaturate green moss into warm pale grey-cream marker limestone
-				var lum: float = c.get_luminance()
-				var nr := clampf(lerpf(c.r, lum, 0.72) * 1.32 + 0.10, 0.0, 1.0)
-				var ng := clampf(lerpf(c.g, lum, 0.76) * 1.28 + 0.09, 0.0, 1.0)
-				var nb := clampf(lerpf(c.b, lum, 0.68) * 1.24 + 0.07, 0.0, 1.0)
-				s_img.set_pixel(x, y, Color(nr, ng, nb, c.a))
-
-	# Dark shadow stamp for each marker stone
-	var shadow_stamp := stone_a.duplicate() as Image
-	for y in range(shadow_stamp.get_height()):
-		for x in range(shadow_stamp.get_width()):
-			var a := shadow_stamp.get_pixel(x, y).a
-			shadow_stamp.set_pixel(x, y, Color(0.12, 0.08, 0.04, a * 0.48))
-
-	# Place 26 pale marker stones along the painted outer rim of the dirt clearing (skipping road entries)
-	var num_stones := 26
-	for i in range(num_stones):
-		var ang := (float(i) / float(num_stones)) * TAU + sin(float(i) * 3.7) * 0.02
-		var deg := fposmod(rad_to_deg(ang), 360.0)
-		# Leave gaps for the SW road mouth (~118-146 deg) and East road mouth (~340-15 deg)
-		if (deg >= 114.0 and deg <= 148.0) or deg >= 338.0 or deg <= 14.0:
-			continue
-		var dir := Vector2(cos(ang), sin(ang))
-		var rim_r := 0.42
-		for step in range(30):
-			var r_try := 0.30 + float(step) * 0.006
-			var sx := clampi(int(round(pw * (0.5 + dir.x * r_try))), 0, pw - 1)
-			var sy := clampi(int(round(ph * (0.5 + dir.y * r_try))), 0, ph - 1)
-			if plaza.get_pixel(sx, sy).a < 0.48:
-				rim_r = r_try - 0.015
-				break
-		var cx := int(round(pw * (0.5 + dir.x * rim_r)))
-		var cy := int(round(ph * (0.5 + dir.y * rim_r)))
-		var st := stone_a if (i % 2 == 0) else stone_b
-		_stamp_alpha(plaza, shadow_stamp, Vector2i(cx - 8 + 3, cy - 6 + 2))
-		_stamp_alpha(plaza, st, Vector2i(cx - 8, cy - 6))
-
-	_save_img(plaza, OUT_FOREST_3 + "dirt_clearing_plaza_hd.png")
-	var plaza_px := plaza.duplicate() as Image
-	plaza_px.resize(pw / 2, ph / 2, Image.INTERPOLATE_NEAREST)
+	_save_img(plaza_hd, OUT_FOREST_3 + "dirt_clearing_plaza_hd.png")
+	var plaza_px := plaza_hd.duplicate() as Image
+	plaza_px.resize(400, 288, Image.INTERPOLATE_NEAREST)
 	_save_img(plaza_px, OUT_FOREST_3 + "dirt_clearing_plaza_pixel.png")
 
-	# Build the flared bell-mouth dirt_road_join piece (224x168 HD = 112x84 world)
-	var road := _load_img(OUT_FOREST_KIT + "road_strip_hd.png")
-	var road_scaled := road.duplicate() as Image
-	road_scaled.resize(224, 168, Image.INTERPOLATE_LANCZOS)
-	var join_hd := Image.create_empty(224, 168, false, Image.FORMAT_RGBA8)
+	# 2. Top-right region: flared bell-mouth dirt_road_join (224x168 HD = 112x84 world)
+	var join_x0 := int(sw * 0.633)
+	var join_y1 := int(sh * 0.61)
+	var join_hd := _crop_and_fit(sheet, Rect2i(join_x0, 0, sw - join_x0, join_y1), Vector2i(224, 168))
+	var join_orig := join_hd.duplicate() as Image
 	for y in range(168):
-		var v := (float(y) - 84.0) / 84.0
 		for x in range(224):
-			var u := float(x) / 223.0
-			var half_w := 0.36 + 0.44 * pow(u, 1.25) + sin(float(x) * 0.13 + float(y) * 0.09) * 0.03
-			var rad_y := absf(v) / maxf(half_w, 0.1)
-			var rad_x := absf(u - 0.5) / 0.48
-			var ellip := sqrt(rad_x * rad_x * 0.85 + rad_y * rad_y)
-			var a := clampf(1.0 - smoothstep(0.38, 0.94, ellip), 0.0, 1.0) * 0.88
-			if a <= 0.001:
+			var c := join_orig.get_pixel(x, y)
+			if c.a <= 0.01:
 				continue
-			var pc := plaza.get_pixel(pw / 2 - 112 + x, ph / 2 - 84 + y)
-			var rc := road_scaled.get_pixel(x, y)
-			var col := pc.lerp(rc, 0.25 * (1.0 - u))
-			join_hd.set_pixel(x, y, Color(col.r, col.g, col.b, a))
+			var u := float(x) / 223.0
+			var v := (float(y) - 84.0) / 84.0
+			# On the right flared arc (u > 0.54, which sits inside the dirt plaza) and the left road tip (u < 0.30),
+			# replace green grass border tufts with a wrapped 2D patch of the central dirt and feather the outer edge.
+			var right_arc := smoothstep(0.50, 0.68, u)
+			var left_tip := 1.0 - smoothstep(0.10, 0.28, u)
+			var greenness := clampf((c.g - c.r * 0.74) * 4.8, 0.0, 1.0)
+			var replace_w := clampf(maxf(left_tip * greenness, right_arc * maxf(greenness, smoothstep(0.62, 0.78, u))), 0.0, 1.0)
+			var sx := 78 + posmod(x - 78, 52)
+			var sy := 72 + posmod(y - 72, 24)
+			var inner := join_orig.get_pixel(sx, sy)
+			var col := c.lerp(Color(inner.r, inner.g, inner.b, c.a), replace_w)
+			# Smoothly feather the right arc (into the plaza) and left neck (into the road)
+			var right_dist := sqrt(pow(maxf(0.0, u - 0.52) / 0.38, 2.0) + pow(v * 0.88, 2.0))
+			var right_fade := 1.0 - smoothstep(0.52, 0.90, right_dist) if u > 0.52 else 1.0
+			var left_fade := smoothstep(0.10, 0.34, u)
+			join_hd.set_pixel(x, y, Color(col.r, col.g, col.b, col.a * left_fade * right_fade))
+
 	for dir in [OUT_FOREST_KIT, OUT_FOREST_3]:
 		_save_img(join_hd, dir + "dirt_road_join_hd.png")
 		var join_px := join_hd.duplicate() as Image
 		join_px.resize(112, 84, Image.INTERPOLATE_NEAREST)
 		_save_img(join_px, dir + "dirt_road_join_pixel.png")
-	print("ok   Marker-stone dirt plaza and flared dirt_road_join piece")
+
+	# 3. Bottom-right region: tapering dirt_road_end (224x112 HD = 112x56 world)
+	var end_x0 := int(sw * 0.602)
+	var end_y0 := int(sh * 0.66)
+	var end_hd := _crop_and_fit(sheet, Rect2i(end_x0, end_y0, sw - end_x0, sh - end_y0), Vector2i(224, 112))
+	var end_orig := end_hd.duplicate() as Image
+	for y in range(112):
+		for x in range(224):
+			var c := end_orig.get_pixel(x, y)
+			if c.a <= 0.01:
+				continue
+			var u := float(x) / 223.0
+			var v := (float(y) - 56.0) / 56.0
+			var left_zone := 1.0 - smoothstep(0.08, 0.32, u)
+			var greenness := clampf((c.g - c.r * 0.78) * 4.2, 0.0, 1.0)
+			var inner := end_orig.get_pixel(56 + posmod(x, 40), 46 + posmod(y, 20))
+			var col := c.lerp(Color(inner.r, inner.g, inner.b, c.a), left_zone * greenness)
+			var left_fade := smoothstep(0.09, 0.38, u) * (1.0 - 0.5 * left_zone * clampf(absf(v) * 1.4, 0.0, 1.0))
+			end_hd.set_pixel(x, y, Color(col.r, col.g, col.b, col.a * left_fade))
+
+	for dir in [OUT_FOREST_KIT, OUT_FOREST_3]:
+		_save_img(end_hd, dir + "dirt_road_end_hd.png")
+		var end_px := end_hd.duplicate() as Image
+		end_px.resize(112, 56, Image.INTERPOLATE_NEAREST)
+		_save_img(end_px, dir + "dirt_road_end_pixel.png")
+	print("ok   Sliced clearing_and_road_joins.png -> dirt_clearing_plaza, dirt_road_join, dirt_road_end")
+
+
+func _build_gravel_base_and_quarry() -> void:
+	var sheet_path := SRC_FOREST_3 + "gravel_base_and_quarry.png"
+	if not FileAccess.file_exists(_abs(sheet_path)):
+		return
+	var sheet := _load_img(sheet_path)
+	_key_out_bg_if_opaque(sheet)
+	var sw := sheet.get_width()
+	var sh := sheet.get_height()
+
+	# Left half: gravel_pad_base (576x448 HD = 288x224 world)
+	var base_hd := _crop_and_fit(sheet, Rect2i(0, 0, int(sw * 0.49), sh), Vector2i(576, 448))
+	_save_img(base_hd, OUT_FOREST_3 + "gravel_pad_base_hd.png")
+	var base_px := base_hd.duplicate() as Image
+	base_px.resize(288, 224, Image.INTERPOLATE_NEAREST)
+	_save_img(base_px, OUT_FOREST_3 + "gravel_pad_base_pixel.png")
+
+	# Right half: gravel_field (576x416 HD = 288x208 world)
+	var field_hd := _crop_and_fit(sheet, Rect2i(int(sw * 0.49), 0, sw - int(sw * 0.49), sh), Vector2i(576, 416))
+	_save_img(field_hd, OUT_FOREST_3 + "gravel_field_hd.png")
+	var field_px := field_hd.duplicate() as Image
+	field_px.resize(288, 208, Image.INTERPOLATE_NEAREST)
+	_save_img(field_px, OUT_FOREST_3 + "gravel_field_pixel.png")
+	print("ok   Sliced gravel_base_and_quarry.png -> gravel_pad_base, gravel_field")
 
 
 func _build_enhanced_tree_clusters() -> void:
@@ -370,7 +434,6 @@ func _build_enhanced_tree_clusters() -> void:
 		var img := _load_img(OUT_FOREST_KIT + "%s_hd.png" % cid)
 		var w := img.get_width()
 		var h := img.get_height()
-		# Soft low-res alpha for dark understory forest-floor skirt under the lower trunk core
 		var skirt := img.duplicate() as Image
 		skirt.resize(maxi(8, w / 16), maxi(8, h / 16), Image.INTERPOLATE_BILINEAR)
 		skirt.resize(w, h, Image.INTERPOLATE_CUBIC)
@@ -380,7 +443,6 @@ func _build_enhanced_tree_clusters() -> void:
 			for x in range(w):
 				var c := img.get_pixel(x, y)
 				var sk_a := skirt.get_pixel(x, y).a * lower_bias * 0.52
-				# Deepen pine shadow contrast & warm sunlit crown highlights slightly
 				var r := clampf((c.r - 0.35) * 1.08 + 0.35, 0.0, 1.0)
 				var g := clampf((c.g - 0.38) * 1.10 + 0.38, 0.0, 1.0)
 				var b := clampf((c.b - 0.32) * 1.06 + 0.32, 0.0, 1.0)
@@ -403,45 +465,37 @@ func _build_enhanced_tree_clusters() -> void:
 
 
 func _build_meadow_bushes_and_shrubs() -> void:
-	# Compose standalone meadow_bush_large (112x96 HD) and flowering_shrub (104x88 HD) from the
-	# owner's painted broadleaf, verge and wildflower sheets in forest_kit
-	var broad := _load_img(OUT_FOREST_KIT + "broadleaf_tree_hd.png")
-	var verge := _load_img(OUT_FOREST_KIT + "forest_verge_hd.png")
-	var flowers := _load_img(OUT_FOREST_KIT + "grass_flowers_hd.png")
+	var sheet_path := SRC_FOREST_3 + "meadow_bushes_and_shrubs.png"
+	if not FileAccess.file_exists(_abs(sheet_path)):
+		return
+	var sheet := _load_img(sheet_path)
+	_key_out_bg_if_opaque(sheet)
+	var sw := sheet.get_width()
+	var sh := sheet.get_height()
+	var c1 := int(sw * 0.325)
+	var c2 := int(sw * 0.64)
+	var r1 := int(sh * 0.49)
 
-	var bush_hd := broad.duplicate() as Image
-	bush_hd.resize(112, 96, Image.INTERPOLATE_LANCZOS)
-	var v_crop := verge.get_region(Rect2i(verge.get_width() / 4, 0, mini(160, verge.get_width() / 2), verge.get_height()))
-	v_crop.resize(96, 68, Image.INTERPOLATE_LANCZOS)
-	for y in range(68):
-		var ny := (float(y) - 34.0) / 34.0
-		for x in range(96):
-			var nx := (float(x) - 48.0) / 48.0
-			var falloff := 1.0 - smoothstep(0.55, 0.96, sqrt(nx * nx + ny * ny))
-			var c := v_crop.get_pixel(x, y)
-			v_crop.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * falloff))
-	_stamp_alpha(bush_hd, v_crop, Vector2i(8, 18), Color(1.0, 1.02, 0.96, 0.85))
-
-	var shrub_hd := bush_hd.duplicate() as Image
-	shrub_hd.resize(104, 88, Image.INTERPOLATE_LANCZOS)
-	var fl_a := flowers.duplicate() as Image
-	fl_a.resize(58, 44, Image.INTERPOLATE_LANCZOS)
-	var fl_b := fl_a.duplicate() as Image
-	fl_b.flip_x()
-	_stamp_alpha(shrub_hd, fl_a, Vector2i(14, 14), Color(1.08, 1.08, 1.05, 0.95))
-	_stamp_alpha(shrub_hd, fl_b, Vector2i(34, 24), Color(1.08, 1.08, 1.05, 0.92))
-
-	for dir in [OUT_FOREST_KIT, OUT_FOREST_3]:
-		_save_img(bush_hd, dir + "meadow_bush_large_hd.png")
-		var bush_px := bush_hd.duplicate() as Image
-		bush_px.resize(56, 48, Image.INTERPOLATE_NEAREST)
-		_save_img(bush_px, dir + "meadow_bush_large_pixel.png")
-
-		_save_img(shrub_hd, dir + "flowering_shrub_hd.png")
-		var shrub_px := shrub_hd.duplicate() as Image
-		shrub_px.resize(52, 44, Image.INTERPOLATE_NEAREST)
-		_save_img(shrub_px, dir + "flowering_shrub_pixel.png")
-	print("ok   Meadow bush and flowering shrub pieces")
+	# 3x2 grid of painted bushes and shrubs
+	var cells := [
+		["meadow_bush_large", Rect2i(0, 0, c1, r1), Vector2i(112, 96)],
+		["flowering_shrub", Rect2i(c1, 0, c2 - c1, r1), Vector2i(104, 88)],
+		["meadow_scrub_pair", Rect2i(c2, 0, sw - c2, r1), Vector2i(136, 96)],
+		["meadow_bush_small", Rect2i(0, r1, c1, sh - r1), Vector2i(88, 76)],
+		["flowering_shrub_gold", Rect2i(c1, r1, c2 - c1, sh - r1), Vector2i(108, 92)],
+		["bramble_fern_clump", Rect2i(c2, r1, sw - c2, sh - r1), Vector2i(116, 96)],
+	]
+	for item in cells:
+		var pid: String = item[0]
+		var rect: Rect2i = item[1]
+		var hd_size: Vector2i = item[2]
+		var hd := _crop_and_fit(sheet, rect, hd_size)
+		var px := hd.duplicate() as Image
+		px.resize(hd_size.x / 2, hd_size.y / 2, Image.INTERPOLATE_NEAREST)
+		for dir in [OUT_FOREST_KIT, OUT_FOREST_3]:
+			_save_img(hd, dir + "%s_hd.png" % pid)
+			_save_img(px, dir + "%s_pixel.png" % pid)
+	print("ok   Sliced all 6 painted bushes & shrubs from meadow_bushes_and_shrubs.png")
 
 
 func _build_meadow_knoll_relief() -> void:
@@ -456,7 +510,6 @@ func _build_meadow_knoll_relief() -> void:
 			if r2 >= 1.0:
 				continue
 			var t := 1.0 - r2
-			# Analytic gradient of height = t^2 -> d/dx = -4*t*nx, d/dy = -4*t*ny
 			var gx := -4.0 * t * nx
 			var gy := -4.0 * t * ny
 			var slope := -(gx * 0.60 + gy * 0.72)
@@ -485,8 +538,26 @@ func _write_new_forest_piece_scenes() -> void:
 			"mm": "Color(0.68, 0.48, 0.26, 0.55)", "tags": 'PackedStringArray("forest", "ground", "road")',
 		},
 		{
+			"id": "dirt_road_end", "node": "DirtRoadEnd", "size": "Vector2(112, 56)",
+			"role": "ground_decal", "offset": "Vector2(0, 0)", "sh_size": "Vector2(0, 0)",
+			"sh_alpha": "0.0", "shade": "0.0", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
+			"mm": "Color(0.68, 0.48, 0.26, 0.45)", "tags": 'PackedStringArray("forest", "ground", "road")',
+		},
+		{
 			"id": "meadow_bush_large", "node": "MeadowBushLarge", "size": "Vector2(56, 48)",
 			"role": "prop", "offset": "Vector2(0, -6)", "sh_size": "Vector2(60, 44)",
+			"sh_alpha": "0.28", "shade": "0.16", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
+			"mm": "Color(0.16, 0.38, 0.16, 0.5)", "tags": 'PackedStringArray("forest", "plants")',
+		},
+		{
+			"id": "meadow_bush_small", "node": "MeadowBushSmall", "size": "Vector2(44, 38)",
+			"role": "prop", "offset": "Vector2(0, -4)", "sh_size": "Vector2(48, 34)",
+			"sh_alpha": "0.26", "shade": "0.12", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
+			"mm": "Color(0.16, 0.38, 0.16, 0.45)", "tags": 'PackedStringArray("forest", "plants")',
+		},
+		{
+			"id": "meadow_scrub_pair", "node": "MeadowScrubPair", "size": "Vector2(68, 48)",
+			"role": "prop", "offset": "Vector2(0, -5)", "sh_size": "Vector2(72, 44)",
 			"sh_alpha": "0.28", "shade": "0.16", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
 			"mm": "Color(0.16, 0.38, 0.16, 0.5)", "tags": 'PackedStringArray("forest", "plants")',
 		},
@@ -495,6 +566,18 @@ func _write_new_forest_piece_scenes() -> void:
 			"role": "prop", "offset": "Vector2(0, -5)", "sh_size": "Vector2(56, 40)",
 			"sh_alpha": "0.26", "shade": "0.14", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
 			"mm": "Color(0.22, 0.44, 0.18, 0.45)", "tags": 'PackedStringArray("forest", "plants")',
+		},
+		{
+			"id": "flowering_shrub_gold", "node": "FloweringShrubGold", "size": "Vector2(54, 46)",
+			"role": "prop", "offset": "Vector2(0, -5)", "sh_size": "Vector2(58, 42)",
+			"sh_alpha": "0.26", "shade": "0.14", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
+			"mm": "Color(0.26, 0.46, 0.16, 0.45)", "tags": 'PackedStringArray("forest", "plants")',
+		},
+		{
+			"id": "bramble_fern_clump", "node": "BrambleFernClump", "size": "Vector2(58, 48)",
+			"role": "prop", "offset": "Vector2(0, -4)", "sh_size": "Vector2(60, 42)",
+			"sh_alpha": "0.24", "shade": "0.12", "relief_h": "0.0", "relief_r": "Vector2(110, 80)",
+			"mm": "Color(0.18, 0.40, 0.16, 0.45)", "tags": 'PackedStringArray("forest", "plants")',
 		},
 		{
 			"id": "meadow_knoll", "node": "MeadowKnoll", "size": "Vector2(256, 176)",
@@ -535,4 +618,4 @@ metadata/tags = %s
 		var f := FileAccess.open(_abs(FOREST_PIECES_DIR + s["id"] + ".tscn"), FileAccess.WRITE)
 		f.store_string(text)
 		f.close()
-	print("ok   Wrote 4 reusable forest kit piece scenes in ", FOREST_PIECES_DIR)
+	print("ok   Wrote 9 reusable forest kit piece scenes in ", FOREST_PIECES_DIR)

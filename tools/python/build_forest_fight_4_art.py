@@ -25,19 +25,31 @@ def smoothstep(start, end, value):
     return weight * weight * (3 - 2 * weight)
 
 
-def plate(name, padding, fog_color, fog_distance, origin):
+def plate(name, padding, fog_color, fog_distance, origin, full=False, suffix=""):
+    """Build a background plate. Distances and the layout stay in design pixels (the game's
+    1376 x 768 view). full=True keeps the painting's own pixels instead of shrinking them
+    by PLATE_SCALE: the plate comes out 1/PLATE_SCALE larger and the game draws it at
+    PLATE_SCALE, so a window larger than the design size still has real detail to show."""
     source = Image.open(INPUT / f"{name}.png").convert("RGB")
     scale = tuple(round(side * PLATE_SCALE) for side in source.size)
-    rgb = np.asarray(source.resize(scale, Image.Resampling.LANCZOS))
+    res = 1 / PLATE_SCALE if full else 1.0
+    inner = source.size if full else scale
+    rgb = np.asarray(source if full else source.resize(scale, Image.Resampling.LANCZOS))
     left, top, right, bottom = padding
-    y, x = np.ogrid[-top:scale[1] + bottom, -left:scale[0] + right]
+    out_w = round((scale[0] + left + right) * res)
+    out_h = round((scale[1] + top + bottom) * res)
+    # Pixel centres in design coordinates (integers when res is 1, as before).
+    x = ((np.arange(out_w) + 0.5) / res - 0.5 - left)[None, :]
+    y = ((np.arange(out_h) + 0.5) / res - 0.5 - top)[:, None]
     dx = np.maximum(0, np.maximum(-x, x - scale[0]))
     dy = np.maximum(0, np.maximum(-y, y - scale[1]))
     edge_distance = np.hypot(dx, dy)
     u = np.clip(x, 0, scale[0] - 1) + np.where(x < 0, dx, -dx)
     v = np.clip(y, 0, scale[1] - 1) + np.where(y < 0, dy, -dy)
+    u = np.clip(np.round((u + 0.5) * res - 0.5), 0, inner[0] - 1).astype(int)
+    v = np.clip(np.round((v + 0.5) * res - 0.5), 0, inner[1] - 1).astype(int)
     rgb = rgb[v, u]
-    soft = np.asarray(Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(22)))
+    soft = np.asarray(Image.fromarray(rgb).filter(ImageFilter.GaussianBlur(22 * res)))
     fringe = smoothstep(0, 58, edge_distance)[..., None]
     rgb = rgb * (1 - fringe) + soft * fringe
     fog = smoothstep(0, fog_distance, edge_distance)[..., None]
@@ -47,8 +59,8 @@ def plate(name, padding, fog_color, fog_distance, origin):
     sx, sy = sx / PLATE_SCALE, sy / PLATE_SCALE
     extra = extension.transform(
         (rgb.shape[1], rgb.shape[0]), Image.Transform.AFFINE,
-        (sx, 0, ox - left * sx, 0, sy, oy - top * sy), Image.Resampling.BICUBIC,
-        fillcolor=fog_color,
+        (sx / res, 0, ox - left * sx + (0.5 / res - 0.5) * sx, 0, sy / res, oy - top * sy + (0.5 / res - 0.5) * sy),
+        Image.Resampling.BICUBIC, fillcolor=fog_color,
     )
     ax, ay = x * sx + ox, y * sy + oy
     coverage = np.minimum(np.minimum(ax, extension.width - ax),
@@ -56,6 +68,8 @@ def plate(name, padding, fog_color, fog_distance, origin):
     interior = np.minimum(np.minimum(x, scale[0] - x), np.minimum(y, scale[1] - y))
     extension_weight = (smoothstep(0, 42, coverage) * (1 - smoothstep(0, 28, interior)))[..., None]
     rgb = np.clip(rgb * (1 - extension_weight) + np.asarray(extra) * extension_weight, 0, 255).astype(np.uint8)
+    if suffix.endswith("sharp"):
+        rgb = np.asarray(Image.fromarray(rgb).filter(ImageFilter.UnsharpMask(1.1, 70, 2)))
     if name == "cave":
         world_x, world_y = x + origin[0], y + origin[1]
         # Cover the hillside on a slant, leaving the forest-side foot of the lip in place.
@@ -63,7 +77,7 @@ def plate(name, padding, fog_color, fog_distance, origin):
         alpha = 255 * smoothstep(seam - 38, seam + 54, world_x)
         alpha *= 1 - smoothstep(265, 515, world_y) * (1 - smoothstep(1510, 1720, world_x))
         rgb = np.dstack((rgb, alpha.astype(np.uint8)))
-    Image.fromarray(rgb).save(OUTPUT / f"{name}.webp", quality=94, method=6)
+    Image.fromarray(rgb).save(OUTPUT / f"{name}{suffix}.webp", quality=94, method=6)
     return source
 
 
@@ -79,6 +93,10 @@ def cutout(source, name, bounds, silhouette):
 def paint_world():
     forest = plate("forest", (350, 430, 820, 360), (31, 55, 73), 420, (0, 0))
     cave = plate("cave", (320, 410, 420, 435), (25, 24, 36), 235, (1140, -421))
+    # Full-size A/B plates (P in game): the paintings' own pixels, plain and sharpened.
+    for suffix in ("_full", "_full_sharp"):
+        plate("forest", (350, 430, 820, 360), (31, 55, 73), 420, (0, 0), True, suffix)
+        plate("cave", (320, 410, 420, 435), (25, 24, 36), 235, (1140, -421), True, suffix)
     cutout(forest, "cave_lip", (1303, 39, 1588, 249), [
         (1308, 208), (1319, 145), (1345, 92), (1395, 50), (1457, 43),
         (1508, 49), (1561, 68), (1584, 123), (1581, 176), (1560, 211),

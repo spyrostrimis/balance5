@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-12-03 · Full-size sharp background plates win in Fight 4
+
+Area: RPG art · Status: Decided
+
+The owner chose Fight 4 as the RPG model and saw it soften in a 1706 × 960 window. The cause is the RTS one: the 1376 × 768 view is enlarged 1.24× there, or 1.40× full screen, and the plates had been shrunk to 0.825 of the paintings. P now switches between **Original**, **Full size** (the paintings' own pixels drawn at 0.825) and **Full size sharp**. They measure about 1.25× and 2.6× sharper at every window size. After playing, the owner chose **Full size sharp**, now the default; P still switches back for comparison. Full 1080p would need higher-resolution paintings. [Evidence](FOREST_FIGHT_4.md#sharper-backgrounds-for-larger-windows-plate-ab)
+
 ### 2026-12-03 · Carry 3× Sharp Detailed art to RTS Mission 1 – Desert
 
 Area: RTS art · Status: Trying

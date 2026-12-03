@@ -65,6 +65,9 @@ The first playable vertical slice: four troops plus a field commander per side f
 - [x] Build **Desert 3x Sharp** for RTS Mission 1 – Desert from Carbon's and Reusable 4's pipelines at 3×. [Evidence](RTS_MISSION_1_DESERT.md#desert-3x-sharp-sharper-detailed-art)
 - [ ] Owner judges Desert 3x Sharp in play, especially the sand grain against unit readability.
 - [ ] Carry 3× Sharp Detailed art to the remaining forest maps, and repaint units and portraits at 3×.
+- [x] Fight 4: build full-size and full-size sharp background plates on P for windows larger than 1376 × 768. [Evidence](FOREST_FIGHT_4.md#sharper-backgrounds-for-larger-windows-plate-ab)
+- [x] Owner picks Fight 4's plate set in play: **Full size sharp** wins and is the default (2026-12-03).
+- [ ] If Fight 4 should look crisp full screen at 1920 × 1080, get higher-resolution forest and cave paintings (about 1.4× the design size) or test an AI upscale.
 - [ ] Owner plays RTS Mission 1 – Forest and judges the room, the river crossings (ford, bridge or both) and the look.
 - [ ] Owner names Blue's forest planet.
 - [x] Make Miasaki a switchable planet skin for Mission 1 (P), with palette-matched art for kit pieces Miasaki never painted. [Planet skins](RTS_MISSION_1_DESERT.md#planet-skins-p)

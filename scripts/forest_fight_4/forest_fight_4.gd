@@ -23,6 +23,12 @@ const CAMERA_LEEWAY := Vector2(34, 23)
 const SOLID_MASK := 1
 const WALK_ONLY_MASK := 2
 const BAT_ROOM_START := 1450.0
+## Background plate A/B (P cycles). "Full" plates keep the paintings' own pixels and are
+## drawn at PLATE_SCALE, so windows larger than 1376 x 768 still get real detail.
+const PLATE_SETS := ["Original", "Full size", "Full size sharp"]
+const PLATE_SUFFIX := ["", "_full", "_full_sharp"]
+const PLATE_SCALE := 0.825
+const PLATES := "res://assets/textures/forest_fight_4/"
 
 class Bolt:
 	var position: Vector2
@@ -67,6 +73,9 @@ var _sparks: Array[Spark] = []
 var _encounter_started := false
 var _fire_pressed := false
 var _clear_notice := 0.0
+var plate_set := 2  # Full size sharp, the owner's pick (2026-12-03)
+var _plate_label: Label
+var _plate_notice := 0.0
 var _shell: Dictionary
 var _passage_gate: StaticBody2D
 
@@ -100,6 +109,18 @@ func _ready() -> void:
 	_add_boundary(Layout.FOREST_STONE, WALK_ONLY_MASK)
 	effects.draw.connect(_draw_effects)
 	_set_rough(rough)
+	_plate_label = Label.new()
+	_plate_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate_label.position = Vector2(16, 12)
+	_plate_label.add_theme_font_size_override("font_size", 18)
+	_plate_label.add_theme_color_override("font_outline_color", Color(0.08, 0.08, 0.13, 0.8))
+	_plate_label.add_theme_constant_override("outline_size", 5)
+	_plate_label.visible = false
+	$HUD.add_child(_plate_label)
+	set_plate_set(plate_set, false)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--plates="):
+			set_plate_set(int(arg.trim_prefix("--plates=")), false)
 	reset()
 
 
@@ -262,6 +283,10 @@ func _update_encounter(delta: float) -> void:
 		_clear_notice = maxf(0.0, _clear_notice - delta)
 		clear_label.modulate.a = minf(_clear_notice * 1.5, 1.0)
 		clear_label.visible = _clear_notice > 0.0
+	if _plate_notice > 0.0:
+		_plate_notice = maxf(0.0, _plate_notice - delta)
+		_plate_label.modulate.a = minf(_plate_notice * 1.5, 1.0)
+		_plate_label.visible = _plate_notice > 0.0
 
 
 func _update_shots(fire: bool, delta: float) -> void:
@@ -350,6 +375,17 @@ func _on_contact(at: Vector2) -> void:
 	_sparks.append(Spark.new(at, Vector2.RIGHT, ARMOUR_SPARK, 0.29, Vector2(104, 104)))
 
 
+func set_plate_set(index: int, announce := true) -> void:
+	plate_set = posmod(index, PLATE_SETS.size())
+	var k := 1.0 if plate_set == 0 else PLATE_SCALE
+	for pair in [[outdoor, "forest"], [cavern, "cave"]]:
+		pair[0].texture = load(PLATES + pair[1] + PLATE_SUFFIX[plate_set] + ".webp")
+		pair[0].scale = Vector2(k, k)
+	_plate_label.text = "Plates: %s  (P)" % PLATE_SETS[plate_set]
+	_plate_label.visible = announce
+	_plate_notice = 2.5 if announce else 0.0
+
+
 func _set_rough(enabled: bool) -> void:
 	rough = enabled
 	outdoor.visible = not rough
@@ -377,6 +413,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_set_rough(not rough)
 		KEY_R:
 			reset()
+		KEY_P:
+			set_plate_set(plate_set + 1)
 		KEY_ESCAPE:
 			var launcher := get_node_or_null("/root/BuildLauncher")
 			if launcher == null or not launcher.is_build_active():

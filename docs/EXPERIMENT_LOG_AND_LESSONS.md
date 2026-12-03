@@ -1,5 +1,15 @@
 # Experiment Log & Hard-Won Lessons
 
+## Fight 4 full-size background plates · 2026-12-03
+
+**Question.** Fight 4 looks soft in windows larger than its 1376 × 768 design. Does keeping the paintings' own pixels fix it?
+
+**Change.** Plates rebuilt without the 0.825 shrink and drawn at 0.825. A second set adds a light unsharp mask (1.1 px, 70%). P switches between the three sets. The build script reproduces the original plates pixel for pixel.
+
+**Verified.** The Forward+ A/B was captured at 1280 × 720, 1706 × 960 and 1920 × 1080 full screen, at the forest start, the doorway and the cave. Full size is about 1.25× sharper (Laplacian variance), and Full size sharp about 2.6×. Crops show crisper leaves, bark and cave stonework with no halos or seams. The Fight 4 suite passes, including the new check that each set covers the original extent.
+
+**Lesson.** Under canvas_items stretch this Godot build returns a root viewport texture larger than the window (2116 × 1181 for a 1706 × 960 window), so window captures render at the window size and apply the stretch with camera zoom. Do not grab the desktop to check a window: it picks up other windows.
+
 ## RTS Mission 1 - Forest 3 Argon · 2026-11-30
 
 Built `scenes/maps/rts_mission_1_forest_3_argon.tscn` (`RTS Mission 1 - Forest 3 Argon`) around `RTS Mission 1 – Desert`'s buildings (`BlueFieldHQ`, `OutpostPad`), central `OrichalcumOutcrop` and forces, keeping the best top-down woodland, river, ford/bridge, rock and road strip paintings from `assets/source_inputs/forest_kit/` and integrating 4 new ChatGPT sheets in `assets/source_inputs/rts_forest_3/` (`clearing_and_road_joins.png`, `grass_meadow_tile.png`, `gravel_base_and_quarry.png`, `meadow_bushes_and_shrubs.png`):

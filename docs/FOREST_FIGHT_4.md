@@ -1,6 +1,6 @@
 # 2D Painted Forest Fight 4
 
-Open **Developers Page → RPG Forest builds → 2D Painted Forest Fight 4 → Play** from Godot or `builds/Balance.exe`. Move with WASD or the arrow keys. Aim with the mouse and click or hold the left button to fire. Press R to restart and Esc to return to the Developers Page.
+Open **Developers Page → RPG Forest builds → 2D Painted Forest Fight 4 → Play** from Godot or `builds/Balance.exe`. Move with WASD or the arrow keys. Aim with the mouse and click or hold the left button to fire. Press R to restart, P to switch the background plates (A/B below) and Esc to return to the Developers Page.
 
 The trail and cave share one [isometric view](GLOSSARY.md#isometric-projection), walking surface, and Commander. The forest opening uses the owner's painting as its composition reference. The widescreen view keeps the cliff and mist under the path and introduces a conspicuous cave mouth in the upper right. That opening pulls the eye farther right than the reference's tighter composition.
 
@@ -34,6 +34,32 @@ $godot = 'C:/Godot/Godot_v4.7.2-stable_win64_console.exe'
 ```
 
 The recording harness writes numbered images under `tmp/forest_fight_4/clip/` and prints its frame count. Encode that many frames from the latest run at 30 fps. G toggles the development grid. F2 toggles the blockout. Both are hidden in the playable views and evidence.
+
+## Sharper backgrounds for larger windows (plate A/B)
+
+Fight 4 is laid out for a 1376 × 768 view, and Godot [stretches](GLOSSARY.md#texture-pixels-per-world-pixel) it to the window. At 1280 × 720 it is shrunk to 0.93×. At 1706 × 960 it is enlarged 1.24×, and full screen at 1920 × 1080 enlarges it 1.40×. Enlarging is what made the forest and cave look soft. The original plates were shrunk to 0.825 of the ImageGen paintings, so they had no extra pixels to show.
+
+**Full size sharp** is the default since the owner chose it on 2026-12-03. P cycles three plate sets. The game shows the name briefly in the top left.
+
+| Set | Files | What it is |
+| --- | --- | --- |
+| **Original** | `forest.webp`, `cave.webp` | The plates as before: the paintings shrunk to 0.825, drawn 1:1. |
+| **Full size** | `*_full.webp` | The paintings' own pixels (1.21× larger), drawn at 0.825, so the extra detail reaches the screen in larger windows. |
+| **Full size sharp** | `*_full_sharp.webp` | Full size plus a light [unsharp mask](GLOSSARY.md#unsharp-mask) (radius 1.1 px, 70%, as on the RTS 3x Sharp skins). |
+
+The layout, collision, props and Commander are unchanged; the suite checks that every set covers exactly the same area. `--plates=1` or `--plates=2` after `--` starts on a set.
+
+**Measured (2026-12-03, Forward+).** Fine-detail sharpness (Laplacian variance) at the forest start, the doorway and the cave chamber, for Original → Full size → Full size sharp:
+
+| Window | Forest | Doorway | Cave |
+| --- | --- | --- | --- |
+| 1280 × 720 | 1100 → 1397 → 2873 | 703 → 874 → 1780 | 477 → 593 → 1213 |
+| 1706 × 960 | 490 → 622 → 1304 | 307 → 381 → 794 | 215 → 269 → 557 |
+| 1920 × 1080 | 348 → 439 → 927 | 218 → 269 → 563 | 154 → 192 → 398 |
+
+Full size is about 25% sharper everywhere. Sharpening roughly doubles that again, and at 1706 × 960 it is sharper than the original at 1280 × 720: 1304 against 1100 at the forest start. Full screen still has less real detail than the window sizes, because the paintings only hold 1.21 pixels per design pixel; going further needs higher-resolution paintings or an AI upscale. The Commander's sheet is always shrunk on screen and needs nothing.
+
+Rebuild with `C:/Python312/python.exe tools/python/build_forest_fight_4_art.py` (it also rewrites the original plates, unchanged pixel for pixel). Capture the A/B with `& $godot --path . --script res://tests/capture_forest_fight_4_plates.gd`. It writes `render_captures/forest_fight_4/plates/<window>_<spot>_<set>.png` at 1706 × 960, 1280 × 720 and full screen. Under stretch this Godot build returns a viewport image larger than the window, so the capture renders at the window's own size and applies the stretch through the camera, which gives the same picture. Matched crops are in `compare_*.png`.
 
 ## Art
 

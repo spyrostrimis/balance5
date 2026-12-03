@@ -32,6 +32,7 @@ func _run() -> void:
 	current_scene = game
 	game.set_physics_process(false)
 	await physics_frame
+	_verify_plate_sets()
 	await _verify_projection_and_aim()
 	await _verify_doorway()
 	await _verify_live_controls()
@@ -167,6 +168,26 @@ func _verify_boundaries() -> void:
 			check(not Geometry2D.is_point_in_polygon(game.commander.position, PackedVector2Array(Layout.ROCK)),
 				"boots remain outside the boulder")
 		check(collided, "walk meets a painted cliff, cave wall, or boulder")
+
+
+func _verify_plate_sets() -> void:
+	## Each background A/B set covers exactly the same design rectangle.
+	var spans := []
+	for i in Study.PLATE_SETS.size():
+		game.set_plate_set(i, false)
+		check(game.plate_set == i, "plate set %s selected" % Study.PLATE_SETS[i])
+		var span := []
+		for plate: Sprite2D in [game.outdoor, game.cavern]:
+			check(plate.texture != null, "%s %s plate loads" % [Study.PLATE_SETS[i], plate.name])
+			if plate.texture != null:
+				span.append(Vector2(plate.texture.get_size()) * plate.scale)
+		spans.append(span)
+	for i in range(1, spans.size()):
+		for j in spans[i].size():
+			check(spans[i][j].distance_to(spans[0][j]) < 1.0, "%s plate %d matches the original's extent" % [Study.PLATE_SETS[i], j])
+	check(game.outdoor.texture.get_width() > 3000, "full-size forest plate keeps the painting's pixels")
+	game.set_plate_set(0, false)
+	check(game.outdoor.texture.resource_path.ends_with("forest.webp"), "original plates restored")
 
 
 func _verify_contact_clearance(capture: bool) -> void:

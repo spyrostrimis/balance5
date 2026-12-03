@@ -447,6 +447,22 @@ Area: Textures
 How the GPU picks a colour between texels. **Nearest** takes the closest texel, giving hard square pixels (pixel art). **Linear** blends neighbours, giving smooth images (photo-like art).
 *Also:* nearest filtering, linear filtering
 
+### Unsharp mask
+Area: Textures
+A standard sharpening step: subtract a slightly blurred copy of an image from itself and add back the difference, which strengthens fine edges. A light one undoes the softness that resizing adds; a strong one causes bright and dark halos.
+*In Balance:* the **Argon 3x Sharp** skin applies a light one (radius 1.1 px, 70%) to the 3× Detailed paintings.
+*Also:* sharpening
+
+### Detail transfer
+Area: Textures
+Adding only the fine detail (the image minus its blur) of a sharper copy onto an existing picture, so the picture keeps its colours and edits but gains crisper texture.
+*In Balance:* `make_rts_forest_3_hires.py` adds the ChatGPT source's 3× detail to today's 2× Argon paintings.
+
+### Texture pixels per world pixel
+Area: Textures
+How many pixels of a painting cover one pixel of the RTS battlefield. Detailed art is 2, Pixel art is 1. At 1920×1080 Command zoom one world pixel covers about 2.16 screen pixels, so art below that number is enlarged on screen and art above it is shrunk.
+*Also:* 2x art, 3x art, Detailed scale
+
 ### Anisotropic filtering
 Area: Textures
 A sharper way to sample textures seen at a slant, like a road stretching away. 4× or 16× keeps distant cobbles crisp.

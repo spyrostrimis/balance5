@@ -49,6 +49,14 @@ Area: RTS maps · Status: In use · Tools: Godot 4.7.2, ChatGPT Images, Python (
 3. Run `tests/test_rts_mission_1_desert.gd` headless, then in Forward+ with `--fullscreen -- --capture --compare --record` for 1920 × 1080 stills, before/after against Reusable 4 and the clip. Inspect every PNG.
 4. Export, then run the test with `--main-pack builds/Balance.exe`, headless and in a fullscreen window. `Balance.exe` itself ignores `--script` and just opens the game, so window checks of the export go through the Godot runner. [Commands](RTS_MISSION_1_DESERT.md#reproduce)
 
+## Rebuild Detailed art at a higher resolution
+
+Area: RTS art · Status: Proven on Forest 3 Argon (3x Sharp chosen) · Tools: Python (Pillow, NumPy, OpenCV), Godot 4.7.2
+
+1. Check the on-screen size first: screen pixels per world pixel = window stretch (1920 / 1280 = 1.5) × camera zoom. When it is above the art's texture pixels per world pixel, Godot enlarges the art and it looks soft.
+2. Run `C:/Python312/python.exe tools/python/make_rts_forest_3_hires.py`. It cuts each piece again from its ChatGPT sheet at 3×, checks that the source's fine detail lines up with today's painting (0.90 or better), and transfers that detail onto today's painting, so colour edits stay. It writes a plain and a sharpened set into their own skin folders and prints how each piece was traced.
+3. Import (`Godot --headless --path . --import`) with mipmaps off, add the folders as planet skins with the original folder after a `;`, and compare views with `tests/test_rts_mission_1_forest_3_argon.gd -- --capture` (`ab_*.png`). Inspect at 1:1, not as thumbnails: a shrunken screenshot hides the difference.
+
 ## Make or change an RTS map from the forest kit
 
 Area: RTS maps · Status: In use · Tools: Godot 4.7.2, ChatGPT Images, Python (Pillow, NumPy, OpenCV), FFmpeg

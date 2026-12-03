@@ -52,9 +52,9 @@ height = 28
 
 [node name="RtsMission1Forest3Argon" type="Node2D"]
 script = ExtResource("1_battlefield")
-skin_names = PackedStringArray("Forest 3 Argon", "Forest 1 Kit")
-skin_paths = PackedStringArray("res://assets/textures/rts/forest_3_argon", "res://assets/textures/rts/forest_kit")
-skin_painted_sand = Array[bool]([true, true])
+skin_names = PackedStringArray("Forest 3 Argon", "Argon 3x", "Argon 3x Sharp", "Forest 1 Kit")
+skin_paths = PackedStringArray("res://assets/textures/rts/forest_3_argon", "res://assets/textures/rts/forest_3_argon_3x;res://assets/textures/rts/forest_3_argon", "res://assets/textures/rts/forest_3_argon_3x_sharp;res://assets/textures/rts/forest_3_argon", "res://assets/textures/rts/forest_kit")
+skin_painted_sand = Array[bool]([true, true, true, true])
 unit_lift_px = 3.8
 slope_light = 2.4
 pixel_ground_from_kit = true

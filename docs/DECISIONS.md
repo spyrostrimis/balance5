@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-12-03 · 3× Sharp Detailed art wins on Forest 3 Argon
+
+Area: RTS art · Status: Decided
+
+The owner saw Detailed (HD) art look softer than Pixel art. Measurement showed it is the on-screen enlargement, not the ChatGPT paintings: at 1080p Command zoom each 2× painting is enlarged about 1.08× with linear filtering. Argon now has two more planet skins on P, **Argon 3x** and **Argon 3x Sharp**, rebuilt from the sources at 3× so Godot shrinks them. Both measure clearly sharper at matched views. After playing all three, the owner chose **Argon 3x Sharp**. [Evidence](RTS_MISSION_1_FOREST.md#forest-3-argon)
+
 ### 2026-12-01 · Try Follow the Camera as a fifth transition
 
 Area: RPG and RTS · Status: Trying

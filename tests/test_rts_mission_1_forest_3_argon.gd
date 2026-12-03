@@ -153,10 +153,21 @@ func _verify_argon_mission(capture: bool) -> void:
 				plaza_room += 1
 	_check(plaza_room >= 120, "Central clearing has room for both forces (%d open cells within 7 cells of the rock)" % plaza_room)
 
-	# Planet skin switch (P) toggles between Forest 3 Argon and Forest 1 Kit without changing blocked ground.
+	# Planet skin switch (P) cycles Forest 3 Argon, the 3x hi-res A/B skins and Forest 1 Kit without
+	# changing blocked ground.
 	var blocked_before := grid.blocked_cells
-	map.apply_skin(1, false)
+	map.apply_skin(map.skin_names.find("Forest 1 Kit"), false)
 	_check(map.skin_name() == "Forest 1 Kit", "P switches skin to Forest 1 Kit")
+	for skin: String in ["Argon 3x", "Argon 3x Sharp"]:
+		map.apply_skin(map.skin_names.find(skin), false)
+		var dir := "res://assets/textures/rts/forest_3_argon_3x%s/" % ("_sharp" if skin.ends_with("Sharp") else "")
+		var tree := _first_piece(map, "broadleaf_tree")
+		var tex_ok := tree != null and tree.texture != null and tree.texture.resource_path == dir + "broadleaf_tree_hd.png"
+		var hq := _first_piece(map, "blue_field_hq")
+		var falls_back := hq != null and hq.texture != null and hq.texture.resource_path.begins_with(ARGON_ART)
+		_check(map.skin_name() == skin and tex_ok and falls_back and grid.blocked_cells == blocked_before,
+			"%s draws 3x trees (%s), keeps Argon's buildings, same blocked ground" % [skin,
+				tree.texture.get_size() if tex_ok else "missing"])
 	map.apply_skin(0, false)
 	_check(map.skin_name() == "Forest 3 Argon" and grid.blocked_cells == blocked_before,
 		"P restores Forest 3 Argon skin with identical blocked ground")
@@ -267,4 +278,22 @@ func _capture_argon_views(map: RtsMissionBattlefield) -> void:
 	for i in views:
 		map.focus_view(i)
 		await _save_still(views[i], ARGON_CAPS)
+	# Hi-res A/B: the same views in Forest 3 Argon (2x), Argon 3x and Argon 3x Sharp.
+	for skin: String in ["Forest 3 Argon", "Argon 3x", "Argon 3x Sharp"]:
+		map.apply_skin(map.skin_names.find(skin), false)
+		var tag := skin.to_lower().replace(" ", "_")
+		for i in [0, 1, 4]:
+			map.focus_view(i)
+			await _save_still("ab_%d_%s" % [i, tag], ARGON_CAPS)
+	map.apply_skin(0, false)
 	map.focus_view(0)
+
+
+func _first_piece(node: Node, piece_id: String) -> RtsCarbonPiece:
+	for c in node.get_children():
+		if c is RtsCarbonPiece and (c as RtsCarbonPiece).piece_id == piece_id:
+			return c
+		var found := _first_piece(c, piece_id)
+		if found != null:
+			return found
+	return null

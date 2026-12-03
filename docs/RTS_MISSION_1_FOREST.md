@@ -6,6 +6,22 @@
 
 ![Opening at Command zoom](../render_captures/rts_mission_1_forest/01_opening_command_hd.png)
 
+## Forest 3 Argon
+
+**Developers Page → RTS Forest builds → RTS Mission 1 - Forest 3 Argon → Play** (`scenes/maps/rts_mission_1_forest_3_argon.tscn`) builds the Forest reference goal around `RTS Mission 1 – Desert`'s buildings (`BlueFieldHQ`, `OutpostPad`), central `OrichalcumOutcrop`, and forces, with stronger popped unit colours matched to the royal sapphire blue of Blue's Field Headquarters banner (`#1260F5` / `#3690FF`) and vivid scarlet-crimson (`#EA2020` / `#FF4A36`) for Red.
+
+![Forest 3 Argon opening at Command zoom](../render_captures/rts_mission_1_forest_3_argon/01_opening_command_hd.png)
+
+- **What it keeps from `assets/source_inputs/forest_kit/`:** the top-down painted tree clusters (`tree_cluster_large/medium/small`), single conifers, broadleafs, red maples (`maple_tree_red`), forest verges (`forest_verge`), river strip (`river_strip.png`), stepping-stone tank ford and wooden bridge (`river_crossings.png`), mossy boulders, rock slab, fallen log, stump, wildflowers, stones, ferns and packed-dirt road strip (`dirt_road_strip.png`).
+- **Four new ChatGPT sheets in `assets/source_inputs/rts_forest_3/`** (prompts in [`assets/source_inputs/rts_forest_3/PROMPTS.md`](../assets/source_inputs/rts_forest_3/PROMPTS.md), sliced by `tools/godot/build_rts_forest_3.gd` and `tools/python/make_rts_forest_3.py` into `assets/textures/rts/forest_3_argon/` and `scenes/rts/forest_kit/pieces/`):
+  - `clearing_and_road_joins.png` → **`dirt_clearing_plaza`** (circular packed-dirt clearing ringed with pale limestone marker pebbles), **`dirt_road_join`** (`scenes/rts/forest_kit/pieces/dirt_road_join.tscn`, flared bell-mouth road connector opening seamlessly into the plaza and main road), and **`dirt_road_end`** (`scenes/rts/forest_kit/pieces/dirt_road_end.tscn`, tapering trail tip used at the river ford apron and northeast glade).
+  - `grass_meadow_tile.png` → **`sand_tile_hd.png` / `_pixel.png`**, a 1024×1024 seamless periodic meadow grass tile with clover and earth specks (processed with opposite-edge periodic cross-fading and 3×3 tiled macro balancing so 512 px repeats show zero grid seams), paired with **`meadow_knoll`** (`scenes/rts/forest_kit/pieces/meadow_knoll.tscn`) in the `Dunes` relief layer (`rts_carbon_dune.gdshader` updated to honour `tile_world`) so units gently rise and catch upper-left slope lighting across the meadow.
+  - `gravel_base_and_quarry.png` → **`gravel_pad_base`** (boulder-rimmed crushed-stone base pad for the southwest Blue Field HQ and outpost) and **`gravel_field`** (southeast rocky quarry clearing with embedded mossy boulders and wildflowers).
+  - `meadow_bushes_and_shrubs.png` → 6 standalone painted meadow shrubs added to `scenes/rts/forest_kit/pieces/`: **`meadow_bush_large`**, **`meadow_bush_small`**, **`meadow_scrub_pair`**, **`flowering_shrub`** (white blossoms), **`flowering_shrub_gold`** (yellow blossoms) and **`bramble_fern_clump`**.
+- **Popped unit sheets and portraits (`assets/textures/rts/forest_3_argon/`):** Blue soldiers, Blue Commander (with brightened ivory scarf) and Blue Tank hull/turret match the vivid royal sapphire blue of the Blue Field HQ banner; Red soldiers, Red Commander and Red Tank hull/turret pop in vivid scarlet-crimson instead of dark maroon.
+- **Planet skin A/B switch (`P`):** toggles live between **Forest 3 Argon** and **Forest 1 Kit** without changing blocked ground.
+- **Checks:** run `tests/test_rts_mission_1_forest_3_argon.gd` headless and fullscreen Forward+ with `-- --capture`. Captures live in `render_captures/rts_mission_1_forest_3_argon/` ([whole map](../render_captures/rts_mission_1_forest_3_argon/00_whole_map.png) · [opening HD](../render_captures/rts_mission_1_forest_3_argon/01_opening_command_hd.png) · [opening Pixel](../render_captures/rts_mission_1_forest_3_argon/01_opening_command_pixel.png) · [river ford](../render_captures/rts_mission_1_forest_3_argon/02_river_ford_hd.png) · [Blue base](../render_captures/rts_mission_1_forest_3_argon/05_blue_base_hd.png) · [plaza fight](../render_captures/rts_mission_1_forest_3_argon/06_plaza_fight_hd.png) · [gravel field](../render_captures/rts_mission_1_forest_3_argon/07_gravel_field_hd.png) · [Red road](../render_captures/rts_mission_1_forest_3_argon/08_red_road_hd.png)).
+
 ## Forest 2 Astra
 
 **Developers Page → RTS Forest builds → RTS Mission 1 – Forest 2 Astra → Play** opens the second layout of *The First Claim*. You command Blue. **G** starts Red's advance, **V** switches Detailed and Pixel, **Z** changes zoom and **Esc** returns to the library.
@@ -78,12 +94,14 @@ Fords and bridges are separate pieces laid on the river (`river_ford`, `river_br
 
 ## The forest kit
 
-`scenes/rts/forest_kit/` holds 24 pieces, 3 groups and the kit preview. Every piece carries its Detailed and Pixel art, its blocked footprint, shadow, shade, a minimap colour and `tags`. All of them appear in the **Kit Palette** dock (filter by the **forest** tag) over grass instead of sand.
+`scenes/rts/forest_kit/` holds 33 pieces, 3 groups and the kit preview. Every piece carries its Detailed and Pixel art, its blocked footprint, shadow, shade, a minimap colour and `tags`. All of them appear in the **Kit Palette** dock (filter by the **forest** tag) over grass instead of sand.
 
 | Kind | Pieces |
 | --- | --- |
-| Ground (flat) | `dirt_clearing_plaza`, `dirt_patch_round`, `dirt_patch_long`, `gravel_pad_base`, `gravel_field`, `grass_flowers`, `grass_stones`, `fern_patch` |
+| Ground & roads (flat) | `dirt_clearing_plaza`, `dirt_patch_round`, `dirt_patch_long`, `dirt_road_join`, `dirt_road_end`, `gravel_pad_base`, `gravel_field`, `grass_flowers`, `grass_stones`, `fern_patch` |
+| Relief (`Dunes` layer) | `meadow_knoll` |
 | Forest masses | `tree_cluster_large`, `tree_cluster_medium`, `tree_cluster_small`, `conifer_tree`, `broadleaf_tree`, `broadleaf_tree_tall`, `maple_tree_red`, `forest_verge` |
+| Meadow bushes & shrubs | `meadow_bush_large`, `meadow_bush_small`, `meadow_scrub_pair`, `flowering_shrub`, `flowering_shrub_gold`, `bramble_fern_clump` |
 | Water | `river`, `river_ford`, `river_bridge` |
 | Rocks and logs | `mossy_boulder`, `mossy_boulder_pair`, `mossy_slab`, `fallen_log`, `tree_stump` |
 | Groups | `woodland_copse`, `forest_corner`, `mossy_cover` |

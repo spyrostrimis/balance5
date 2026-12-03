@@ -58,7 +58,8 @@ The first playable vertical slice: four troops plus a field commander per side f
 - [x] Owner generated the forest paintings (plus a red maple); `make_forest_kit.py` cut them into the kit, measured the woods' blocked ground from the paintings and widened the ford for the tank. Three red maples placed. [Paintings in the kit](RTS_MISSION_1_FOREST.md#your-paintings-in-the-kit)
 - [x] Build **RTS Mission 1 – Forest 2 Astra** from the forest goal using Desert's armies and landmarks. Verify the two main approaches, both side clearings, hold, combat and retry. [Map and evidence](RTS_MISSION_1_FOREST.md#forest-2-astra)
 - [x] Generate Astra’s terrain and radar paintings and strengthen Blue and Red field colours. [In-game view](RTS_MISSION_1_FOREST.md#forest-2-astra)
-- [ ] Owner reviews Forest 2 Astra's river, tree density and army visibility at Command zoom.
+- [x] Build **RTS Mission 1 - Forest 3 Argon** keeping the best `forest_kit` paintings alongside Desert's buildings, Orichalcum rock and HQ-matched popped-colour units, adding the marker-stone dirt plaza, seamless periodic de-striped grass, sunlit meadow knolls, meadow bushes/flowering shrubs, flared road joins and ChatGPT prompts in `assets/source_inputs/rts_forest_3/PROMPTS.md`. [Map and evidence](RTS_MISSION_1_FOREST.md#forest-3-argon)
+- [ ] Owner reviews Forest 3 Argon and Forest 2 Astra's river, tree density and popped army visibility at Command zoom.
 - [ ] Owner plays RTS Mission 1 – Forest and judges the room, the river crossings (ford, bridge or both) and the look.
 - [ ] Owner names Blue's forest planet.
 - [x] Make Miasaki a switchable planet skin for Mission 1 (P), with palette-matched art for kit pieces Miasaki never painted. [Planet skins](RTS_MISSION_1_DESERT.md#planet-skins-p)

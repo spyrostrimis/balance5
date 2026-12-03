@@ -79,15 +79,19 @@ func apply_visual_mode(use_pixel: bool, dune_shader: Shader = null, sand_tex: Te
 		show_treads := true, detailed_art_directory := "", use_painted_sand := false) -> void:
 	pixel_mode = use_pixel
 	texture = null
-	# Planet skin (Detailed only): the first skin folder holding this piece's painting wins.
-	if not use_pixel:
-		for dir in skin_directories:
+	# Planet skin: the first skin folder holding this piece's painting wins.
+	for dir in skin_directories:
+		if not use_pixel:
 			if flip_x:
 				texture = RtsCarbonArt.detailed_texture(piece_id + "_mirrored", dir)
 			if texture == null:
 				texture = RtsCarbonArt.detailed_texture(piece_id, dir)
-			if texture != null:
-				break
+		else:
+			var px_path := dir.path_join(piece_id + "_pixel.png")
+			if ResourceLoader.exists(px_path, "Texture2D"):
+				texture = load(px_path) as Texture2D
+		if texture != null:
+			break
 	if texture == null:
 		texture = pixel_texture_override if use_pixel else detailed_texture_override
 	if texture == null and flip_x and not use_pixel:

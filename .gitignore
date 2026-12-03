@@ -34,3 +34,6 @@ __pycache__/
 
 # Downloaded pack models without a confirmed licence: local tests only
 assets/models/packs_local/
+
+# Local travel archive manifest (generated inside travel ZIPs by make_travel_backup.py)
+/TRAVEL_MANIFEST.json

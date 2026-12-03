@@ -18,6 +18,11 @@ Area: RPG and RTS · Status: Trying
 
 Use a wide blend on the straight wipe and a slower clock wipe with a dark moving edge. Center the Commander in the cave, follow her through the woodland gap beside Blue’s base, and return to normal Command framing after she reaches the troops. [Revised comparison](FOREST_TRANSITION_STUDY.md)
 
+### 2026-11-30 · Build RTS Mission 1 - Forest 3 Argon with HQ-matched popped unit colours, 4 new ChatGPT sheets and 9 new forest kit pieces
+Area: RTS · Status: Trying
+
+Built `scenes/maps/rts_mission_1_forest_3_argon.tscn` (`RTS Mission 1 - Forest 3 Argon`) keeping the best top-down paintings from `assets/source_inputs/forest_kit/` and combining them with `RTS Mission 1 – Desert`'s buildings (`BlueFieldHQ`, `OutpostPad`), central `OrichalcumOutcrop`, and forces, plus 4 new ChatGPT sheets in `assets/source_inputs/rts_forest_3/` (`clearing_and_road_joins.png`, `grass_meadow_tile.png`, `gravel_base_and_quarry.png`, `meadow_bushes_and_shrubs.png`). Upgraded unit sheets and portraits in `assets/textures/rts/forest_3_argon/` so Blue soldiers, Commander and Tank pop with the vivid royal sapphire blue of Blue's Field Headquarters banner (`saturation 0.66 -> 0.89`, `value 0.71 -> 0.79`) and Red soldiers, Commander and Tank pop with vivid scarlet-crimson (`saturation 0.72 -> 0.92`, `value 0.42 -> 0.73`). Sliced the 4 new sheets via `tools/godot/build_rts_forest_3.gd` into `dirt_clearing_plaza`, `gravel_pad_base`, `gravel_field`, seamless periodic `sand_tile`, and 9 new reusable pieces in `scenes/rts/forest_kit/pieces/` (`dirt_road_join`, `dirt_road_end`, `meadow_bush_large`, `meadow_bush_small`, `meadow_scrub_pair`, `flowering_shrub`, `flowering_shrub_gold`, `bramble_fern_clump`, `meadow_knoll`), expanding the shared forest kit to 33 pieces. Updated `rts_carbon_dune.gdshader` to respect `tile_world` for gentle sunlit `meadow_knoll` rises. Evidence: `tests/test_rts_mission_1_forest_3_argon.gd`, `render_captures/rts_mission_1_forest_3_argon/`, `docs/RTS_MISSION_1_FOREST.md#forest-3-argon`.
+
 ### 2026-11-30 · Compare four handoffs from Fight 4 into Forest Mission 1
 
 Area: RPG and RTS · Status: Trying
@@ -33,7 +38,6 @@ Use a rounded shape across both boots. Trace the walking limits along the path s
 ### 2026-11-29 · Give Astra its own forest paintings
 
 **RTS art · Owner direction implemented.** Keep the Desert headquarters, Orichalcum rock and units. Strengthen the faction colours and generate the rest of the battlefield art, including two radar outposts. [Astra map](RTS_MISSION_1_FOREST.md#forest-2-astra)
-
 
 ### 2026-11-29 · Group Developers Page into five sections with cross-section Manual order and R.I.B.
 Area: Launcher · Status: Decided

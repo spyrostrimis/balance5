@@ -62,7 +62,9 @@ The first playable vertical slice: four troops plus a field commander per side f
 - [ ] Owner reviews Forest 3 Argon and Forest 2 Astra's river, tree density and popped army visibility at Command zoom.
 - [x] Build a hi-res Detailed A/B on Forest 3 Argon: terrain paintings rebuilt at 3× from the ChatGPT sources, with and without sharpening, as planet skins on P. [Why and evidence](RTS_MISSION_1_FOREST.md#forest-3-argon)
 - [x] Owner picks Forest 3 Argon, Argon 3x or Argon 3x Sharp in play: **Argon 3x Sharp** wins (2026-12-03).
-- [ ] Carry 3× Sharp Detailed art to the other RTS maps and kits, and repaint units and buildings at 3×.
+- [x] Build **Desert 3x Sharp** for RTS Mission 1 – Desert from Carbon's and Reusable 4's pipelines at 3×. [Evidence](RTS_MISSION_1_DESERT.md#desert-3x-sharp-sharper-detailed-art)
+- [ ] Owner judges Desert 3x Sharp in play, especially the sand grain against unit readability.
+- [ ] Carry 3× Sharp Detailed art to the remaining forest maps, and repaint units and portraits at 3×.
 - [ ] Owner plays RTS Mission 1 – Forest and judges the room, the river crossings (ford, bridge or both) and the look.
 - [ ] Owner names Blue's forest planet.
 - [x] Make Miasaki a switchable planet skin for Mission 1 (P), with palette-matched art for kit pieces Miasaki never painted. [Planet skins](RTS_MISSION_1_DESERT.md#planet-skins-p)

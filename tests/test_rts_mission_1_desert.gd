@@ -216,6 +216,26 @@ func _verify_mission(capture: bool) -> void:
 		await _save_still("06b_miasaki_northeast_hd")
 		map.call("focus_view", 2)
 		await _save_still("06c_miasaki_roadside_pool_hd")
+	# Desert 3x Sharp: the same desert at 3 texture px per world px (tools/python/make_rts_desert_hires.py).
+	map.call("apply_skin", (map.get("skin_names") as PackedStringArray).find("Desert 3x Sharp"), false)
+	var hires := "res://assets/textures/rts/desert_3x_sharp/"
+	_check(map.call("skin_name") == "Desert 3x Sharp" and rock.texture.resource_path == hires + "orichalcum_outcrop_hd.png"
+		and rock.texture.get_width() == desert_tex.get_width() * 3 / 2,
+		"Desert 3x Sharp draws the 3x Orichalcum outcrop (%s)" % rock.texture.get_size())
+	_check(bank.texture.resource_path.begins_with(hires), "Desert 3x Sharp reaches the Reusable 4 kit pieces too")
+	var hires_same := true
+	i = 0
+	for cy in 28:
+		for cx in 44:
+			hires_same = hires_same and walk_before[i] == grid.is_walkable(Vector2i(cx, cy))
+			i += 1
+	_check(hires_same, "Desert 3x Sharp leaves blocked ground unchanged")
+	if capture:
+		for view in [0, 1, 2]:
+			for skin: String in ["Desert", "Desert 3x Sharp"]:
+				map.call("apply_skin", (map.get("skin_names") as PackedStringArray).find(skin), false)
+				map.call("focus_view", view)
+				await _save_still("ab_%d_%s" % [view, skin.to_lower().replace(" ", "_")])
 	map.call("apply_skin", 0, false)
 	_check(rock.texture == desert_tex, "Switching back restores the desert art")
 

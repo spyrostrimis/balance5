@@ -51,6 +51,9 @@ height = 28
 
 [node name="RtsMission1" type="Node2D" unique_id=282986996]
 script = ExtResource("1_s7w06")
+skin_names = PackedStringArray("Desert", "Miasaki", "Desert 3x Sharp")
+skin_paths = PackedStringArray("", "res://assets/textures/rts/skins/miasaki;res://assets/textures/rts/carbon_miasaki", "res://assets/textures/rts/desert_3x_sharp")
+skin_painted_sand = Array[bool]([false, true, false])
 detailed_art_directory = "res://assets/textures/rts/desert_kit"
 art_directory_has_painted_sand = false
 visual_squad_spacing = 1.2

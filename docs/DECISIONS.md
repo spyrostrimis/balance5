@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-12-03 · Carry 3× Sharp Detailed art to RTS Mission 1 – Desert
+
+Area: RTS art · Status: Trying
+
+After 3x Sharp won on Forest 3 Argon, the owner asked for the same on Desert. **Desert 3x Sharp** is a planet skin on P, rebuilt from Carbon's and Reusable 4's own pipelines at 3×. Rocks, the plaza and the road gain clear crack detail. The sand grain also becomes busier, so the owner judges it in play against unit readability. [Evidence](RTS_MISSION_1_DESERT.md#desert-3x-sharp-sharper-detailed-art)
+
 ### 2026-12-03 · 3× Sharp Detailed art wins on Forest 3 Argon
 
 Area: RTS art · Status: Decided

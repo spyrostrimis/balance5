@@ -24,7 +24,7 @@ Open **Developers Page → Desert RTS builds → RTS Mission 1 – Desert → Pl
 
 ## Planet skins (P)
 
-**P** switches the whole map between **Desert** (Carbon) and **Miasaki** (pale peach sand, lavender-shadowed rock). Only the terrain art and the minimap colours change. The layout, blocked ground, units, water, plants and the HQ stay the same. To start on Miasaki, run with `-- --skin=miasaki`.
+**P** switches the whole map between **Desert** (Carbon), **Miasaki** (pale peach sand, lavender-shadowed rock) and **Desert 3x Sharp**. Only the terrain art and the minimap colours change. The layout, blocked ground, units, water, plants and the HQ stay the same. To start on Miasaki, run with `-- --skin=miasaki`.
 
 - Miasaki's own repaints of Carbon's rocks, cliff oasis, crystal outcrop, plaza, outpost, dunes, scrub, sand and road come from `assets/textures/rts/carbon_miasaki/`.
 - Kit pieces Miasaki never painted (road joins, banks, cliff pieces, pebbles, crystal rock) are recoloured by `tools/python/make_planet_skin_miasaki.py`. It learns Miasaki's palette from the matched Carbon/Miasaki pairs ([palette transfer](GLOSSARY.md#palette-transfer)) and writes `assets/textures/rts/skins/miasaki/`.
@@ -32,6 +32,14 @@ Open **Developers Page → Desert RTS builds → RTS Mission 1 – Desert → Pl
 - The Pixel view keeps the desert art on every skin, because Miasaki has no Pixel paintings yet.
 
 [Miasaki opening](../render_captures/rts_mission_1/06_miasaki_opening_hd.png) · [Miasaki northeast](../render_captures/rts_mission_1/06b_miasaki_northeast_hd.png) · [Miasaki roadside pool](../render_captures/rts_mission_1/06c_miasaki_roadside_pool_hd.png) · [palette transfer sheet](../render_captures/rts_mission_1/miasaki_skin_sheet.png)
+
+## Desert 3x Sharp (sharper Detailed art)
+
+Detailed art is 2 texture pixels per world pixel, but at 1920 × 1080 Command zoom a world pixel covers about 2.16 screen pixels, so Godot enlarges every painting slightly and softens it. This is the same finding as Forest 3 Argon, where the owner chose 3x Sharp ([why](RTS_MISSION_1_FOREST.md#forest-3-argon)). `tools/python/make_rts_desert_hires.py` reruns the desert's own pipelines (`make_rts_reusable_2_carbon.py`, `make_rts_reusable_4.py`, `make_desert_kit_hq.py`) at 3× in memory. It lays each 3× painting onto today's piece and applies the same light [unsharp mask](GLOSSARY.md#unsharp-mask). It writes `assets/textures/rts/desert_3x_sharp/` and leaves the existing art folders untouched.
+
+- 25 of the 28 paintings, plus the sand tile and the road's stonework, match their pipeline exactly. The three small road joins (`road_end_cap`, `road_join_patch`, `road_sand_spill`) are only enlarged and sharpened.
+- Dune and hill relief maps stay 2×, because the dune shader lights them and their colour comes from the sand tile. Units and portraits stay 2× too.
+- Sharpness at matched 1080p views (variance of the Laplacian over the battlefield): Desert 744–833, Desert 3x Sharp 3647–3969. Most of the jump is the sand grain, which covers most of the screen. Judge it in play against unit readability. [Side-by-side at 1:1](../render_captures/rts_mission_1/ab_hires_compare.png) · captures `ab_<view>_<skin>.png`.
 
 ## Sand hills: units go up and down
 

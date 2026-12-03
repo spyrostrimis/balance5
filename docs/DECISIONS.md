@@ -1,5 +1,11 @@
 # Decisions
 
+### 2026-12-03 · AI-upscaled sharp background plates win in Fight 4
+
+Area: RPG art · Status: Decided
+
+To make Fight 4 crisp full screen, the owner installed Upscayl. Of its four models, Remacri kept the painting accurate and in place. UltraSharp added a crosshatch pattern, Digital Art flattened the texture, and High Fidelity was soft. Two more sets on P, **AI upscale** and **AI upscale sharp**, hold 1.5 pixels per design pixel. AI upscale sharp measures about 1.6× sharper than Full size sharp at every window size. After playing, the owner chose **AI upscale sharp**, now the default; P still cycles all five. [Evidence](FOREST_FIGHT_4.md#sharper-backgrounds-for-larger-windows-plate-ab)
+
 ### 2026-12-03 · Full-size sharp background plates win in Fight 4
 
 Area: RPG art · Status: Decided

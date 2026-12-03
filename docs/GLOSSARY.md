@@ -458,6 +458,12 @@ Area: Textures
 Adding only the fine detail (the image minus its blur) of a sharper copy onto an existing picture, so the picture keeps its colours and edits but gains crisper texture.
 *In Balance:* `make_rts_forest_3_hires.py` adds the ChatGPT source's 3× detail to today's 2× Argon paintings.
 
+### AI upscaling
+Area: Textures
+Enlarging an image with a neural network trained to draw believable edges and texture, instead of just blending neighbouring pixels. Models differ: some invent patterns, some smooth everything flat, so check each one against the original.
+*In Balance:* Fight 4's **AI upscale** plates use Upscayl (`C:/Upscayl`) with the Real-ESRGAN **Remacri** model at 2×.
+*Also:* upscaler, Upscayl, Real-ESRGAN, Remacri
+
 ### Texture pixels per world pixel
 Area: Textures
 How many pixels of a painting cover one pixel of the RTS battlefield. Detailed art is 2, Pixel art is 1. At 1920×1080 Command zoom one world pixel covers about 2.16 screen pixels, so art below that number is enlarged on screen and art above it is shrunk.

@@ -10,6 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUT = ROOT / "assets/source_inputs/forest_fight_4"
 OUTPUT = ROOT / "assets/textures/forest_fight_4"
 PLATE_SCALE = 0.825
+# AI upscale plates: Real-ESRGAN "remacri" 2x via Upscayl (C:/Upscayl), cached in INPUT/upscaled
+# so other PCs rebuild without it. They hold AI_RES pixels per design pixel, enough for
+# 1920 x 1080 full screen (1.40x stretch), and the game draws them at 1 / AI_RES.
+UPSCAYL = Path("C:/Upscayl/resources")
+UPSCALED = INPUT / "upscaled"
+AI_MODEL = "remacri"
+AI_RES = 1.5
 CELL = 304
 BOOT = (152, 284)
 # Map original pixels into the larger paintings. Registered by matching
@@ -25,16 +32,32 @@ def smoothstep(start, end, value):
     return weight * weight * (3 - 2 * weight)
 
 
-def plate(name, padding, fog_color, fog_distance, origin, full=False, suffix=""):
+def upscaled(name):
+    """The painting enlarged 2x by Upscayl's Real-ESRGAN model (run once, then cached)."""
+    path = UPSCALED / f"{name}_{AI_MODEL}_2x.png"
+    if not path.exists():
+        import subprocess
+        UPSCALED.mkdir(exist_ok=True)
+        subprocess.run([str(UPSCAYL / "bin/upscayl-bin.exe"), "-i", str(INPUT / f"{name}.png"), "-o", str(path),
+                        "-m", str(UPSCAYL / "models"), "-n", f"{AI_MODEL}-4x", "-s", "2"], check=True)
+    return Image.open(path).convert("RGB")
+
+
+def plate(name, padding, fog_color, fog_distance, origin, full=False, suffix="", ai=False):
     """Build a background plate. Distances and the layout stay in design pixels (the game's
     1376 x 768 view). full=True keeps the painting's own pixels instead of shrinking them
     by PLATE_SCALE: the plate comes out 1/PLATE_SCALE larger and the game draws it at
     PLATE_SCALE, so a window larger than the design size still has real detail to show."""
     source = Image.open(INPUT / f"{name}.png").convert("RGB")
     scale = tuple(round(side * PLATE_SCALE) for side in source.size)
-    res = 1 / PLATE_SCALE if full else 1.0
-    inner = source.size if full else scale
-    rgb = np.asarray(source if full else source.resize(scale, Image.Resampling.LANCZOS))
+    if ai:
+        res = AI_RES
+        inner = tuple(round(side * res) for side in scale)
+        rgb = np.asarray(upscaled(name).resize(inner, Image.Resampling.LANCZOS))
+    else:
+        res = 1 / PLATE_SCALE if full else 1.0
+        inner = source.size if full else scale
+        rgb = np.asarray(source if full else source.resize(scale, Image.Resampling.LANCZOS))
     left, top, right, bottom = padding
     out_w = round((scale[0] + left + right) * res)
     out_h = round((scale[1] + top + bottom) * res)
@@ -97,6 +120,10 @@ def paint_world():
     for suffix in ("_full", "_full_sharp"):
         plate("forest", (350, 430, 820, 360), (31, 55, 73), 420, (0, 0), True, suffix)
         plate("cave", (320, 410, 420, 435), (25, 24, 36), 235, (1140, -421), True, suffix)
+    # AI upscale A/B plates: Real-ESRGAN detail for full screen, plain and sharpened.
+    for suffix in ("_ai", "_ai_sharp"):
+        plate("forest", (350, 430, 820, 360), (31, 55, 73), 420, (0, 0), True, suffix, ai=True)
+        plate("cave", (320, 410, 420, 435), (25, 24, 36), 235, (1140, -421), True, suffix, ai=True)
     cutout(forest, "cave_lip", (1303, 39, 1588, 249), [
         (1308, 208), (1319, 145), (1345, 92), (1395, 50), (1457, 43),
         (1508, 49), (1561, 68), (1584, 123), (1581, 176), (1560, 211),

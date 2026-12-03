@@ -24,10 +24,11 @@ const SOLID_MASK := 1
 const WALK_ONLY_MASK := 2
 const BAT_ROOM_START := 1450.0
 ## Background plate A/B (P cycles). "Full" plates keep the paintings' own pixels and are
-## drawn at PLATE_SCALE, so windows larger than 1376 x 768 still get real detail.
-const PLATE_SETS := ["Original", "Full size", "Full size sharp"]
-const PLATE_SUFFIX := ["", "_full", "_full_sharp"]
-const PLATE_SCALE := 0.825
+## drawn smaller (PLATE_DRAW), so windows larger than 1376 x 768 still get real detail.
+const PLATE_SETS := ["Original", "Full size", "Full size sharp", "AI upscale", "AI upscale sharp"]
+const PLATE_SUFFIX := ["", "_full", "_full_sharp", "_ai", "_ai_sharp"]
+## Drawing scale per set: full plates hold 1/0.825 texture px per design px, AI plates 1.5.
+const PLATE_DRAW := [1.0, 0.825, 0.825, 1.0 / 1.5, 1.0 / 1.5]
 const PLATES := "res://assets/textures/forest_fight_4/"
 
 class Bolt:
@@ -73,7 +74,7 @@ var _sparks: Array[Spark] = []
 var _encounter_started := false
 var _fire_pressed := false
 var _clear_notice := 0.0
-var plate_set := 2  # Full size sharp, the owner's pick (2026-12-03)
+var plate_set := 4  # AI upscale sharp, the owner's pick (2026-12-03)
 var _plate_label: Label
 var _plate_notice := 0.0
 var _shell: Dictionary
@@ -377,7 +378,7 @@ func _on_contact(at: Vector2) -> void:
 
 func set_plate_set(index: int, announce := true) -> void:
 	plate_set = posmod(index, PLATE_SETS.size())
-	var k := 1.0 if plate_set == 0 else PLATE_SCALE
+	var k: float = PLATE_DRAW[plate_set]
 	for pair in [[outdoor, "forest"], [cavern, "cave"]]:
 		pair[0].texture = load(PLATES + pair[1] + PLATE_SUFFIX[plate_set] + ".webp")
 		pair[0].scale = Vector2(k, k)

@@ -8,6 +8,8 @@
 
 **Verified.** The Forward+ A/B was captured at 1280 × 720, 1706 × 960 and 1920 × 1080 full screen, at the forest start, the doorway and the cave. Full size is about 1.25× sharper (Laplacian variance), and Full size sharp about 2.6×. Crops show crisper leaves, bark and cave stonework with no halos or seams. The Fight 4 suite passes, including the new check that each set covers the original extent.
 
+**AI upscale follow-up.** Upscayl's Remacri 2× is aligned within 0.03 px. Stored at 1.5 pixels per design pixel, the AI upscale sharp plates measure about 1.6× sharper than Full size sharp at all three window sizes. UltraSharp's crosshatch pattern and Digital Art's flattening ruled those models out.
+
 **Lesson.** Under canvas_items stretch this Godot build returns a root viewport texture larger than the window (2116 × 1181 for a 1706 × 960 window), so window captures render at the window size and apply the stretch with camera zoom. Do not grab the desktop to check a window: it picks up other windows.
 
 ## RTS Mission 1 - Forest 3 Argon · 2026-11-30
